@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Phlexi~News</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101010;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1b1b;
+      border: 1px solid #b99137;
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .brand {
+      text-align: center;
+      color: #d5ad50;
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #bbb;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tabs button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #b99137;
+      background: transparent;
+      color: #fff;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .tabs button.active {
+      background: #b99137;
+      color: #111;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      background: #292929;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #d5ad50;
+    }
+
+    .password-rules {
+      display: none;
+      background: #252525;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.9;
+      color: #bbb;
+    }
+
+    .password-rules.show {
+      display: block;
+    }
+
+    .password-rules p {
+      margin: 0;
+    }
+
+    .submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      background: #d5ad50;
+      color: #111;
+      border: 0;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #note {
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #d5ad50;
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="box">
+
+    <div class="brand">Phlexi~News</div>
+
+    <p class="subtitle">
+      Join the conversation. Stay informed.
+    </p>
+
+    <div class="tabs">
+      <button type="button" id="loginTab" class="active">
+        Login
+      </button>
+
+      <button type="button" id="signupTab">
+        Create Account
+      </button>
+    </div>
+
+    <form id="authForm">
+
+      <div id="nameField" class="hidden">
+        <label for="fullName">Full name</label>
+
+        <input
+          id="fullName"
+          type="text"
+          autocomplete="name"
+          placeholder="Your full name"
+        >
+      </div>
+
+      <label for="email">Email address</label>
+
+      <input
+        id="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="you@example.com"
+      >
+
+      <label for="password">Password</label>
+
+      <input
+        id="password"
+        type="password"
+        required
+        autocomplete="current-password"
+        placeholder="Enter your password"
+      >
+
+      <div id="passwordRules" class="password-rules">
+        <p id="ruleLength">○ At least 8 characters</p>
+        <p id="ruleUpper">○ One uppercase letter (A-Z)</p>
+        <p id="ruleLower">○ One lowercase letter (a-z)</p>
+        <p id="ruleNumber">○ One number (0-9)</p>
+        <p id="ruleSymbol">○ One special symbol (@, #, $, !)</p>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit">
+        Login
+      </button>
+
+    </form>
+
+    <p id="note" role="status"></p>
+
+    <a class="back" href="index.html">
+      ← Back to Phlexi~News
+    </a>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+
+    const nameField = document.getElementById("nameField");
+    const fullName = document.getElementById("fullName");
+
+    const password = document.getElementById("password");
+    const passwordRules = document.getElementById("passwordRules");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const note = document.getElementById("note");
+
+    let mode = "login";
+
+    function setMode(newMode) {
+
+      mode = newMode;
+
+      const signingUp = mode === "signup";
+
+      nameField.classList.toggle("hidden", !signingUp);
+
+      passwordRules.classList.toggle("show", signingUp);
+
+      fullName.required = signingUp;
+
+      submitBtn.textContent = signingUp
+        ? "Create Account"
+        : "Login";
+
+      loginTab.classList.toggle("active", !signingUp);
+
+      signupTab.classList.toggle("active", signingUp);
+
+      password.autocomplete = signingUp
+        ? "new-password"
+        : "current-password";
+
+      password.placeholder = signingUp
+        ? "Create a strong password"
+        : "Enter your password";
+
+      note.textContent = "";
+
+      updatePasswordRules();
+    }
+
+    loginTab.addEventListener("click", () => {
+      setMode("login");
+    });
+
+    signupTab.addEventListener("click", () => {
+      setMode("signup");
+    });
+
+
+    // Check password requirements
+
+    function checkPassword(pass) {
+
+      return {
+        length: pass.length >= 8,
+        upper: /[A-Z]/.test(pass),
+        lower: /[a-z]/.test(pass),
+        number: /[0-9]/.test(pass),
+        symbol: /[^A-Za-z0-9]/.test(pass)
+      };
+
+    }
+
+
+    // Update the password requirement display
+
+    function updatePasswordRules() {
+
+      const checks = checkPassword(password.value);
+
+      const rules = [
+        ["ruleLength", checks.length],
+        ["ruleUpper", checks.upper],
+        ["ruleLower", checks.lower],
+        ["ruleNumber", checks.number],
+        ["ruleSymbol", checks.symbol]
+      ];
+
+      rules.forEach(([id, passed]) => {
+
+        const element = document.getElementById(id);
+
+        element.textContent =
+          (passed ? "✓ " : "○ ") + element.textContent.replace(/^[✓○]\s*/, "");
+
+        element.style.color = passed ? "#d5ad50" : "#bbb";
+
+      });
+
+    }
+
+    password.addEventListener("input", updatePasswordRules);
+
+
+    // Handle login and registration
+
+    document.getElementById("authForm").addEventListener(
+      "submit",
+      async (event) => {
+
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+
+        const pass = password.value;
+
+        // Check password only during registration
+
+        if (mode === "signup") {
+
+          const checks = checkPassword(pass);
+
+          if (
+            !checks.length ||
+            !checks.upper ||
+            !checks.lower ||
+            !checks.number ||
+            !checks.symbol
+          ) {
+
+            note.textContent =
+              "Your password does not meet all the requirements above.";
+
+            note.style.color = "#ff7777";
+
+            return;
+          }
+
+        }
+
+        note.textContent = "Please wait...";
+
+        note.style.color = "#d5ad50";
+
+        submitBtn.disabled = true;
+
+        try {
+
+          if (
+            !window.phlexiSupabaseReady ||
+            !window.phlexiSupabase
+          ) {
+
+            throw new Error(
+              "Supabase is not configured. Check supabase-config.js."
+            );
+
+          }
+
+          const db = window.phlexiSupabase;
+
+          if (mode === "signup") {
+
+            const { data, error } = await db.auth.signUp({
+
+              email: email,
+
+              password: pass,
+
+              options: {
+
+                data: {
+                  full_name: fullName.value.trim()
+                }
+
+              }
+
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+
+              note.textContent =
+                "Account created successfully! You are now logged in.";
+
+              note.style.color = "#d5ad50";
+
+              setTimeout(() => {
+                window.location.href = "index.html";
+              }, 1500);
+
+            } else {
+
+              note.textContent =
+                "Account created! Please check your email if confirmation is required.";
+
+              note.style.color = "#d5ad50";
+
+            }
+
+          } else {
+
+            const { error } = await db.auth.signInWithPassword({
+
+              email: email,
+
+              password: pass
+
+            });
+
+            if (error) throw error;
+
+            note.textContent =
+              "Login successful! Taking you back to the homepage...";
+
+            note.style.color = "#d5ad50";
+
+            setTimeout(() => {
+
+              window.location.href = "index.html";
+
+            }, 1000);
+
+          }
+
+        } catch (error) {
+
+          note.textContent =
+            error.message || "Something went wrong. Please try again.";
+
+          note.style.color = "#ff7777";
+
+        } finally {
+
+          submitBtn.disabled = false;
+
+        }
+
+      }
+
+    );
+
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="maintenance.js"></script>
+</body>
+</html>

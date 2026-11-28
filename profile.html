@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reader Profile | Phlexi~News</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #101010;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #080808;
+      border-bottom: 1px solid #292929;
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      color: #d4af37;
+      font-size: 23px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    header a.back {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .profile-card {
+      background: #191919;
+      border: 1px solid #303030;
+      border-radius: 14px;
+      padding: 30px;
+    }
+
+    .profile-top {
+      text-align: center;
+      border-bottom: 1px solid #333;
+      padding-bottom: 25px;
+      margin-bottom: 25px;
+    }
+
+    .avatar {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #d4af37;
+      background: #333;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin-bottom: 7px;
+    }
+
+    .username {
+      color: #d4af37;
+      margin-bottom: 12px;
+    }
+
+    .bio {
+      color: #bbb;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .joined {
+      color: #888;
+      font-size: 12px;
+      margin-top: 15px;
+    }
+
+    /* WEEKLY BADGES */
+
+    .badges-section {
+      margin: 25px 0;
+      padding: 22px;
+      background: #111;
+      border: 1px solid #3b321b;
+      border-radius: 12px;
+    }
+
+    .badges-section h2 {
+      color: #d4af37;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .badge-intro {
+      color: #999;
+      font-size: 13px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .badge-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .badge-card {
+      background: #1c1c1c;
+      border: 1px solid #51431d;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .badge-icon {
+      font-size: 35px;
+      margin-bottom: 9px;
+    }
+
+    .badge-card h3 {
+      color: #d4af37;
+      font-size: 15px;
+      margin-bottom: 7px;
+    }
+
+    .badge-card p {
+      color: #aaa;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .badge-date {
+      color: #777 !important;
+      margin-top: 8px;
+    }
+
+    .no-badges {
+      color: #888;
+      font-size: 13px;
+      padding: 15px 0;
+      line-height: 1.6;
+    }
+
+    .badge-loading {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .edit-section h2 {
+      font-size: 19px;
+      margin-bottom: 20px;
+      color: #d4af37;
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      border-radius: 7px;
+      border: 1px solid #444;
+      background: #101010;
+      color: white;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #d4af37;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      padding: 10px;
+    }
+
+    button {
+      background: #d4af37;
+      color: #111;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: .9;
+    }
+
+    .note {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #d4af37;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .profile-actions {
+      margin-top: 20px;
+    }
+
+    .profile-actions button {
+      margin: 5px;
+    }
+
+    .logout-btn {
+      background: #333;
+      color: white;
+    }
+
+    .login-message {
+      text-align: center;
+      padding: 40px 15px;
+      line-height: 1.8;
+    }
+
+    .login-message a {
+      color: #d4af37;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 20px auto;
+        padding: 12px;
+      }
+
+      .profile-card {
+        padding: 20px;
+      }
+
+      header {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">Phlexi~News</a>
+  <a href="index.html" class="back">← Back to Home</a>
+</header>
+
+<main class="container">
+
+  <div class="profile-card">
+
+    <div id="loginMessage" class="login-message hidden">
+      <h2>Login Required</h2>
+      <p>You need to log in to access your profile.</p>
+      <a href="auth.html">Login / Create Account</a>
+    </div>
+
+    <div id="profileContent" class="hidden">
+
+      <section class="profile-top">
+
+        <img
+          id="profileAvatar"
+          class="avatar"
+          src="https://placehold.co/200x200/222/d4af37?text=Profile"
+          alt="Profile picture"
+        >
+
+        <h1 id="profileName">Reader</h1>
+        <p class="username" id="profileUsername">@username</p>
+        <p class="bio" id="profileBio">No bio added yet.</p>
+        <p class="joined" id="profileJoined"></p>
+
+        <div class="profile-actions">
+          <button id="editProfileBtn" type="button">Edit Profile</button>
+          <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+
+      </section>
+
+      <!-- WEEKLY ACHIEVEMENTS -->
+
+      <section class="badges-section">
+
+        <h2>🏆 Weekly Achievements</h2>
+
+        <p class="badge-intro">
+          Your achievements and awards on Phlexi~News.
+          Keep reading and engaging to earn more badges!
+        </p>
+
+        <div id="badgeList" class="badge-list">
+          <p class="badge-loading">Loading your achievements...</p>
+        </div>
+
+      </section>
+
+      <section id="editSection" class="edit-section hidden">
+
+        <h2>Edit Your Profile</h2>
+
+        <form id="profileForm">
+
+          <div class="form-group">
+            <label for="displayName">Full Name</label>
+            <input type="text" id="displayName" maxlength="60" required>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              maxlength="25"
+              placeholder="e.g. phlexi_reader"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="bioInput">About Me / Bio</label>
+            <textarea
+              id="bioInput"
+              maxlength="300"
+              placeholder="Tell readers something about yourself..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="avatarFile">Profile Picture</label>
+            <input
+              type="file"
+              id="avatarFile"
+              accept="image/png,image/jpeg,image/webp"
+            >
+          </div>
+
+          <button type="submit" id="saveProfileBtn">
+            Save Profile
+          </button>
+
+          <button type="button" id="cancelEditBtn" class="logout-btn">
+            Cancel
+          </button>
+
+          <p id="profileNote" class="note"></p>
+
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © <span id="year"></span> Phlexi~News. All Rights Reserved.
+</footer>
+
+<script>
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="profile.js"></script>
+
+<script>
+  async function loadWeeklyBadges() {
+    const badgeList = document.getElementById("badgeList");
+
+    try {
+      const supabase = window.phlexiSupabase;
+
+      if (!supabase) {
+        throw new Error("Supabase is not connected.");
+      }
+
+      const {
+        data: { user },
+        error: authError
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+
+      if (!user) {
+        badgeList.innerHTML =
+          '<p class="no-badges">Log in to view your achievements.</p>';
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("weekly_badge_awards")
+        .select("badge_type, week_start, awarded_at")
+        .eq("reader_id", user.id)
+        .order("awarded_at", { ascending: false });
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        badgeList.innerHTML =
+          '<p class="no-badges">No badges earned yet. Keep reading, liking and commenting to earn your first weekly badge!</p>';
+        return;
+      }
+
+      const badgeDetails = {
+        top_viewer: {
+          icon: "🏆",
+          title: "Top Viewer",
+          description: "Recognised for reading the most articles this week."
+        },
+        most_engaged: {
+          icon: "⭐",
+          title: "Most Engaged",
+          description: "Recognised for likes and comments this week."
+        }
+      };
+
+      badgeList.innerHTML = "";
+
+      data.forEach(award => {
+        const badge = badgeDetails[award.badge_type];
+
+        if (!badge) return;
+
+        const card = document.createElement("div");
+        card.className = "badge-card";
+
+        const icon = document.createElement("div");
+        icon.className = "badge-icon";
+        icon.textContent = badge.icon;
+
+        const title = document.createElement("h3");
+        title.textContent = badge.title;
+
+        const description = document.createElement("p");
+        description.textContent = badge.description;
+
+        const date = document.createElement("p");
+        date.className = "badge-date";
+
+        const awardDate = new Date(award.week_start + "T00:00:00");
+        date.textContent = "Week of " +
+          awardDate.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          });
+
+        card.append(icon, title, description, date);
+        badgeList.appendChild(card);
+      });
+
+      if (!badgeList.children.length) {
+        badgeList.innerHTML =
+          '<p class="no-badges">No badges earned yet.</p>';
+      }
+
+    } catch (error) {
+      console.error("Badge loading error:", error);
+
+      badgeList.innerHTML =
+        '<p class="no-badges">Could not load achievements. Please refresh the page.</p>';
+    }
+  }
+
+  loadWeeklyBadges();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="maintenance.js"></script>
+</body>
+</html>

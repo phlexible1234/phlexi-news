@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | Phlexi~News</title><link rel="stylesheet" href="styles.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><style>
+.admin-wrap{max-width:1120px;margin:42px auto;padding:0 22px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.admin-top h1{font:800 2.3rem 'Playfair Display',serif;margin:0}
+.admin-card{background:#fff;border:1px solid #e7e2d8;padding:25px;margin:18px 0;box-shadow:0 8px 28px #00000008}
+.admin-card h2{margin-top:0}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-card input,.admin-card textarea,.admin-card select{width:100%;padding:13px;border:1px solid #d8d2c7;margin:6px 0 14px;font:inherit;background:#fff}
+.admin-card textarea{min-height:180px;resize:vertical}
+.admin-card label{font-weight:700;font-size:.9rem}
+.admin-btn{background:#c49a45;color:#111;border:0;padding:12px 18px;font-weight:800;cursor:pointer}
+.admin-btn.dark{background:#171717;color:#fff}
+.admin-btn.light{background:#eee;color:#111}
+.admin-btn.danger-btn{background:#9d2424;color:#fff}
+.admin-btn:disabled{opacity:.6;cursor:not-allowed}
+.admin-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-note{padding:12px;background:#f7f3e9;margin:12px 0}
+.admin-list{display:grid;gap:10px}
+.admin-item{border:1px solid #e7e2d8;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.admin-item small{display:block;color:#777}
+.hidden{display:none!important}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:11px;border-bottom:1px solid #eee;vertical-align:top}
+.danger{color:#9d2424}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.analytics-box{background:#171717;color:#fff;padding:20px;border-radius:7px}
+.analytics-box small{display:block;color:#d4af70;margin-bottom:10px;font-weight:700}
+.analytics-box strong{font-size:2rem;display:block}
+.analytics-section{margin-top:25px}
+.analytics-section h3{margin-bottom:12px}
+.reader-search{margin:15px 0}
+.reader-item{display:flex;align-items:center;gap:14px;border:1px solid #e7e2d8;padding:14px;margin-bottom:10px;flex-wrap:wrap}
+.reader-avatar{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #c49a45;background:#eee}
+.reader-info{flex:1;min-width:180px}
+.reader-info strong{display:block}
+.reader-info small{display:block;color:#777;margin-top:4px}
+.reader-role{font-size:12px;font-weight:800;color:#987126;text-transform:uppercase}
+.empty-state{padding:18px;background:#f7f3e9;color:#666}
+.badge-label{display:inline-block;background:#f7f0dc;color:#805d17;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:800;margin:4px 3px 4px 0}
+.reader-controls{display:flex;gap:7px;flex-wrap:wrap}
+.reader-controls button{padding:9px 12px;font-size:12px}
+.section-intro{color:#777}
+
+@media(max-width:650px){
+.admin-grid{grid-template-columns:1fr}
+.admin-card{padding:17px}
+.admin-item{align-items:flex-start;flex-direction:column}
+.analytics-grid{grid-template-columns:1fr}
+}
+</style></head><body><div class="topbar">
+  <div class="container topbar-inner">
+    <span>PHLEXI~NEWS · CONTENT MANAGEMENT</span>
+    <a href="index.html">View website ↗</a>
+  </div>
+</div><div class="admin-wrap">  <div class="admin-top">
+    <div>
+      <span class="eyebrow">PRIVATE EDITORIAL AREA</span>
+      <h1>Admin dashboard<span class="gold">.</span></h1>
+    </div><button type="button" id="logoutBtn" class="admin-btn dark hidden">
+  Log out
+</button>
+
+  </div>  <div id="configWarning" class="admin-note hidden">
+    Connect your Supabase project first. Check your project URL and anon key in supabase-config.js.
+  </div>  <!-- ADMIN LOGIN -->  <section id="loginPanel" class="admin-card">
+    <h2>Admin sign in</h2>
+    <p>Sign in using your admin account.</p><form id="loginForm" onsubmit="return false;">
+
+  <label for="loginEmail">Email</label>
+  <input id="loginEmail" type="email" required autocomplete="username">
+
+  <label for="loginPassword">Password</label>
+  <input id="loginPassword" type="password" required autocomplete="current-password">
+
+  <button type="button" class="admin-btn" onclick="adminLogin(event)">
+    Sign in →
+  </button>
+
+</form>
+
+<p id="loginNote" class="form-help" role="status"></p>
+
+  </section>  <!-- ADMIN DASHBOARD: HIDDEN UNTIL LOGIN -->  <div id="dashboard" class="hidden"><!-- WEBSITE MAINTENANCE -->
+<section class="admin-card" id="maintenanceCard">
+  <h2>Website Status</h2>
+
+  <p id="maintenanceStatus">Checking website status...</p>
+
+  <button type="button" id="maintenanceToggle" class="admin-btn" disabled>
+    Loading...
+  </button>
+
+  <p class="form-help">
+    Control whether visitors can access the public website.
+  </p>
+</section>
+
+<!-- ANALYTICS -->
+<section class="admin-card" id="analyticsSection">
+  <h2>Website Analytics <span class="gold">.</span></h2>
+  <p>Monitor website traffic and article performance.</p>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>TOTAL WEBSITE VIEWS</small>
+      <strong id="totalWebsiteViews">—</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>TOTAL ARTICLE VIEWS</small>
+      <strong id="totalArticleViews">—</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>REGISTERED READERS</small>
+      <strong id="totalRegisteredReaders">—</strong>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Most Viewed Articles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Article</th><th>Category</th><th>Views</th></tr>
+        </thead>
+        <tbody id="mostViewedRows">
+          <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Least Viewed Articles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Article</th><th>Category</th><th>Views</th></tr>
+        </thead>
+        <tbody id="leastViewedRows">
+          <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Recent Reading Activity</h3>
+    <p class="section-intro">See which reader viewed an article and when.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Article</th><th>Reader</th><th>Date Viewed</th></tr>
+        </thead>
+        <tbody id="recentViewsRows">
+          <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button type="button" class="admin-btn light" id="refreshAnalytics">
+    Refresh Analytics ↻
+  </button>
+
+  <p id="analyticsNote" class="form-help" role="status"></p>
+</section>
+
+<!-- WEEKLY LEADERBOARD -->
+<section class="admin-card" id="weeklyLeaderboardSection">
+  <h2>Weekly Leaderboard <span class="gold">.</span></h2>
+
+  <p class="section-intro">
+    Rankings are based on activity from Monday to Sunday. The current week's rankings update as readers interact with the website.
+  </p>
+
+  <div class="analytics-section">
+    <h3>🔵 Weekly Top Viewer</h3>
+    <p class="section-intro">Reader with the highest number of article views this week.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Position</th><th>Reader</th><th>Views</th></tr>
+        </thead>
+        <tbody id="topViewerRows">
+          <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>🏆 Weekly Most Engaged</h3>
+    <p class="section-intro">
+      Reader with the highest combined number of likes and comments this week. Replies count as comments.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Position</th><th>Reader</th><th>Engagements</th></tr>
+        </thead>
+        <tbody id="mostEngagedRows">
+          <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button type="button" class="admin-btn" id="awardWeeklyBtn">
+    Record This Week's Awards
+  </button>
+
+  <p id="weeklyNote" class="form-help" role="status"></p>
+</section>
+
+<!-- READER MANAGEMENT -->
+<section class="admin-card" id="readerManagementSection">
+  <h2>Reader Management <span class="gold">.</span></h2>
+  <p>View registered users, manage administrator access and remove accounts.</p>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>REGISTERED ACCOUNTS</small>
+      <strong id="readerCount">—</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>ADMIN ACCOUNTS</small>
+      <strong id="adminCount">—</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>READER ACCOUNTS</small>
+      <strong id="normalReaderCount">—</strong>
+    </div>
+  </div>
+
+  <input type="search" id="readerSearch" class="reader-search" placeholder="Search by name, username or email...">
+
+  <div id="readerList">
+    <p>Loading registered readers...</p>
+  </div>
+
+  <p id="readerNote" class="form-help" role="status"></p>
+</section>
+
+<!-- ARTICLE EDITOR -->
+<section class="admin-card">
+  <h2 id="editorHeading">Write a story</h2>
+
+  <form id="articleForm">
+    <input type="hidden" id="articleId">
+
+    <div class="admin-grid">
+      <div>
+        <label>Headline</label>
+        <input id="title" required maxlength="180" placeholder="Enter the story headline">
+      </div>
+
+      <div>
+        <label>Category</label>
+        <select id="category">
+          <option>Politics</option>
+          <option>Business</option>
+          <option>Entertainment</option>
+          <option>Sports</option>
+          <option>Technology</option>
+          <option>Education</option>
+          <option>Lifestyle</option>
+          <option>World</option>
+          <option>General</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Short summary / excerpt</label>
+    <textarea id="excerpt" required maxlength="400" style="min-height:80px" placeholder="A short introduction shown on the homepage"></textarea>
+
+    <label>Article body</label>
+    <textarea id="body" required placeholder="Write your article here. Separate paragraphs with blank lines."></textarea>
+
+    <div class="admin-grid">
+      <div>
+        <label>Author / byline</label>
+        <input id="author" value="Phlexi~News Desk">
+      </div>
+
+      <div>
+        <label>Article image</label>
+        <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <small id="imageNote" class="form-help">Optional. JPG, PNG or WebP recommended.</small>
+      </div>
+    </div>
+
+    <label>Or paste an image URL</label>
+    <input id="imageUrl" type="url" placeholder="https://...">
+
+    <label>Publication status</label>
+    <select id="status">
+      <option value="draft">Save as draft</option>
+      <option value="published">Publish now</option>
+    </select>
+
+    <div class="admin-actions">
+      <button class="admin-btn" type="submit">Save story</button>
+      <button class="admin-btn light" type="button" id="resetForm">Clear form</button>
+    </div>
+
+    <p id="saveNote" class="form-help" role="status"></p>
+  </form>
+</section>
+
+<!-- STORIES -->
+<section class="admin-card">
+  <h2>Your stories</h2>
+  <div id="articleList" class="admin-list">Loading stories…</div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="admin-card">
+  <h2>Newsletter subscribers</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Email</th><th>Subscribed</th></tr>
+      </thead>
+      <tbody id="subscriberRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CONTACT MESSAGES -->
+<section class="admin-card">
+  <h2>Contact messages</h2>
+  <div id="messageList" class="admin-list"></div>
+</section>
+
+  </div>
+  <!-- END ADMIN DASHBOARD --></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script src="admin.js"></script></body>
+</html>

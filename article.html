@@ -1,0 +1,555 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story | Phlexi~News</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><style>
+.article-wrap{max-width:850px;margin:50px auto;padding:0 22px}
+.article-wrap h1{font:800 clamp(2.2rem,5vw,4rem)/1.1 'Playfair Display',serif;margin:18px 0}
+.article-image{width:100%;max-height:470px;object-fit:cover;margin:25px 0;border-radius:8px}
+.article-body{font-size:1.1rem;line-height:1.9;margin-top:25px}
+.article-body p{margin:0 0 1.3em}
+.article-meta{color:#8b713e;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.article-actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0;padding:20px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+.action-btn{padding:12px 18px;border:1px solid #b99137;background:transparent;color:inherit;border-radius:6px;cursor:pointer;font-weight:700}
+.action-btn.active{background:#b99137;color:#111}
+.action-btn:disabled{opacity:.6;cursor:not-allowed}
+.comments-section{margin:55px 0}
+.comments-section h2{font:800 2rem 'Playfair Display',serif;margin-bottom:10px}
+.comment-note{color:#777;font-size:14px;margin-bottom:20px}
+.comment-form textarea,.reply-form textarea{width:100%;min-height:100px;padding:14px;border:1px solid #ccc;border-radius:7px;font:inherit;resize:vertical}
+.comment-form button,.reply-form button{background:#b99137;color:#111;border:0;padding:12px 20px;margin-top:10px;border-radius:5px;font-weight:700;cursor:pointer}
+.comment{padding:18px 0;border-bottom:1px solid #ddd}
+.comment-header{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.comment-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #b99137;flex-shrink:0}
+.comment-profile-link{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;min-width:0}
+.comment-author{font-weight:800}
+.comment-profile-link:hover .comment-author{color:#a17b2d}
+.comment-date{font-size:12px;color:#888;font-weight:400;display:block;margin-top:3px}
+.comment-text{line-height:1.7;overflow-wrap:anywhere}
+.comment-tools{display:flex;gap:15px;margin-top:10px}
+.comment-tools button{background:none;border:none;color:#a17b2d;cursor:pointer;font-weight:700}
+.replies{margin-left:25px;padding-left:15px;border-left:2px solid #b99137}
+.reply-form{margin-top:12px}
+.reply-form textarea{min-height:65px;padding:10px}
+.auth-message{background:#f5f0e5;color:#333;padding:16px;border-radius:7px;margin:20px 0}
+.auth-message a{color:#8b671e;font-weight:800}
+#pageNote{margin-top:12px;font-size:14px}
+@media(max-width:600px){.article-wrap{margin:30px auto}.replies{margin-left:10px;padding-left:10px}}
+</style></head><body><div class="topbar">
+  <div class="container topbar-inner">
+    <span>PHLEXI~NEWS</span>
+    <a href="index.html">← Home</a>
+  </div>
+</div><main class="article-wrap">  <div id="storyContent">
+    <p>Loading story…</p>
+  </div>  <div id="pageNote" role="status"></div>  <section class="comments-section" id="commentsSection" hidden>
+    <h2>Join the conversation<span style="color:#b99137">.</span></h2><p class="comment-note">
+  Share your thoughts and join the discussion with other readers.
+</p>
+
+<div id="commentLogin"></div>
+
+<form class="comment-form" id="commentForm" hidden>
+  <textarea id="commentInput" maxlength="3000" required placeholder="Write your comment here..."></textarea>
+  <button type="submit" id="commentSubmit">Post Comment</button>
+</form>
+
+<div id="commentsList">
+  <p>Loading comments...</p>
+</div>
+
+  </section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script>
+(() => {
+
+const root = document.querySelector("#storyContent");
+const pageNote = document.querySelector("#pageNote");
+const commentsSection = document.querySelector("#commentsSection");
+const commentLogin = document.querySelector("#commentLogin");
+const commentForm = document.querySelector("#commentForm");
+const commentsList = document.querySelector("#commentsList");
+
+const params = new URLSearchParams(location.search);
+const articleId = params.get("id");
+
+let db;
+let currentUser = null;
+let allComments = [];
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function showNote(message) {
+  pageNote.textContent = message;
+}
+
+function loginLink() {
+  return '<a href="auth.html">Login or create an account</a>';
+}
+
+async function getUser() {
+  const { data, error } = await db.auth.getUser();
+  currentUser = error ? null : (data.user || null);
+}
+
+function updateCommentAccess() {
+  if (currentUser) {
+    commentLogin.innerHTML = "";
+    commentForm.hidden = false;
+  } else {
+    commentForm.hidden = true;
+    commentLogin.innerHTML =
+      '<div class="auth-message">Please ' +
+      loginLink() +
+      ' to comment, reply, like and save articles.</div>';
+  }
+}
+
+async function recordArticleView() {
+
+  const { error } = await db
+    .from("article_views")
+    .insert({
+      article_id: articleId,
+      viewer_id: currentUser ? currentUser.id : null
+    });
+
+  if (error) {
+    console.warn("Could not record article view:", error.message);
+  }
+}
+
+async function loadArticle() {
+
+  if (!articleId) {
+    root.innerHTML = "<h1>Story not found</h1>";
+    return false;
+  }
+
+  const { data, error } = await db
+    .from("articles")
+    .select("*")
+    .eq("id", articleId)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error || !data) {
+    root.innerHTML = "<h1>Story not found</h1><p>This article may have been removed or is not published.</p>";
+    return false;
+  }
+
+  // Record every successful article opening as a view.
+  await recordArticleView();
+
+  document.title = data.title + " | Phlexi~News";
+
+  const paragraphs = String(data.body || "")
+    .split(/\r?\n\s*\r?\n/)
+    .map(p => "<p>" + esc(p).replace(/\r?\n/g, "<br>") + "</p>")
+    .join("");
+
+  root.innerHTML = `
+    <div class="article-meta">${esc(data.category)} · ${esc(data.author)}</div>
+    <h1>${esc(data.title)}</h1>
+    <p>${esc(data.excerpt)}</p>
+
+    ${data.image_url
+      ? `<img class="article-image" src="${esc(data.image_url)}" alt="${esc(data.title)}">`
+      : ""}
+
+    <div class="article-body">${paragraphs}</div>
+
+    <div class="article-actions">
+      <button class="action-btn" id="likeBtn">❤️ Like <span id="likeCount">0</span></button>
+      <button class="action-btn" id="saveBtn">🔖 Save Article</button>
+    </div>
+  `;
+
+  commentsSection.hidden = false;
+  return true;
+}
+
+async function loadLikesAndSaved() {
+
+  const likeCount = document.getElementById("likeCount");
+  const likeBtn = document.getElementById("likeBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  const { count, error } = await db
+    .from("article_likes")
+    .select("id", { count: "exact", head: true })
+    .eq("article_id", articleId);
+
+  if (!error) likeCount.textContent = count || 0;
+
+  likeBtn.classList.remove("active");
+  likeBtn.innerHTML = '❤️ Like <span id="likeCount">' + (count || 0) + '</span>';
+  saveBtn.classList.remove("active");
+  saveBtn.textContent = "🔖 Save Article";
+
+  if (!currentUser) return;
+
+  const { data: likes } = await db
+    .from("article_likes")
+    .select("id")
+    .eq("article_id", articleId)
+    .eq("user_id", currentUser.id)
+    .limit(1);
+
+  if (likes?.length) {
+    likeBtn.classList.add("active");
+    likeBtn.innerHTML = '❤️ Liked <span id="likeCount">' + (count || 0) + '</span>';
+  }
+
+  const { data: saved } = await db
+    .from("saved_articles")
+    .select("id")
+    .eq("article_id", articleId)
+    .eq("user_id", currentUser.id)
+    .limit(1);
+
+  if (saved?.length) {
+    saveBtn.classList.add("active");
+    saveBtn.textContent = "🔖 Saved";
+  }
+}
+
+async function toggleLike() {
+
+  if (!currentUser) {
+    showNote("Please log in to like this article.");
+    return;
+  }
+
+  const button = document.getElementById("likeBtn");
+  button.disabled = true;
+
+  const { data: existing, error: findError } = await db
+    .from("article_likes")
+    .select("id")
+    .eq("article_id", articleId)
+    .eq("user_id", currentUser.id)
+    .limit(1);
+
+  if (findError) {
+    showNote(findError.message);
+    button.disabled = false;
+    return;
+  }
+
+  if (existing?.length) {
+    const { error } = await db
+      .from("article_likes")
+      .delete()
+      .eq("article_id", articleId)
+      .eq("user_id", currentUser.id);
+
+    if (error) showNote(error.message);
+
+  } else {
+    const { error } = await db
+      .from("article_likes")
+      .insert({
+        article_id: articleId,
+        user_id: currentUser.id
+      });
+
+    if (error) showNote(error.message);
+  }
+
+  button.disabled = false;
+  await loadLikesAndSaved();
+}
+
+async function toggleSave() {
+
+  if (!currentUser) {
+    showNote("Please log in to save this article.");
+    return;
+  }
+
+  const button = document.getElementById("saveBtn");
+  button.disabled = true;
+
+  const { data: existing, error: findError } = await db
+    .from("saved_articles")
+    .select("id")
+    .eq("article_id", articleId)
+    .eq("user_id", currentUser.id)
+    .limit(1);
+
+  if (findError) {
+    showNote(findError.message);
+    button.disabled = false;
+    return;
+  }
+
+  if (existing?.length) {
+    const { error } = await db
+      .from("saved_articles")
+      .delete()
+      .eq("article_id", articleId)
+      .eq("user_id", currentUser.id);
+
+    if (error) showNote(error.message);
+
+  } else {
+    const { error } = await db
+      .from("saved_articles")
+      .insert({
+        article_id: articleId,
+        user_id: currentUser.id
+      });
+
+    if (error) showNote(error.message);
+  }
+
+  button.disabled = false;
+  await loadLikesAndSaved();
+}
+
+async function loadComments() {
+
+  commentsList.innerHTML = "<p>Loading comments...</p>";
+
+  const { data, error } = await db
+    .from("comments")
+    .select("id,user_id,parent_id,content,created_at")
+    .eq("article_id", articleId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    commentsList.textContent = "Unable to load comments: " + error.message;
+    return;
+  }
+
+  allComments = data || [];
+
+  const userIds = [...new Set(allComments.map(c => c.user_id))];
+  const profiles = {};
+
+  if (userIds.length) {
+    const { data: profileData, error: profileError } = await db
+      .from("public_profiles")
+      .select("id,display_name,username,avatar_url")
+      .in("id", userIds);
+
+    if (!profileError) {
+      (profileData || []).forEach(profile => {
+        profiles[profile.id] = profile;
+      });
+    }
+  }
+
+  if (!allComments.length) {
+    commentsList.innerHTML = "<p>Be the first to comment on this story.</p>";
+    return;
+  }
+
+  function renderComment(comment, isReply = false) {
+
+    const profile = profiles[comment.user_id] || {};
+
+    const name = profile.display_name || "Phlexi~News Reader";
+    const username = profile.username || "reader";
+
+    const avatar = profile.avatar_url ||
+      "https://placehold.co/100x100/222/d4af37?text=User";
+
+    const profileUrl = "profile.html?id=" +
+      encodeURIComponent(comment.user_id);
+
+    const date = new Date(comment.created_at).toLocaleString();
+
+    const replies = allComments.filter(
+      item => item.parent_id === comment.id
+    );
+
+    return `
+      <div class="comment" id="comment-${esc(comment.id)}">
+
+        <div class="comment-header">
+          <a class="comment-profile-link" href="${profileUrl}">
+            <img
+              class="comment-avatar"
+              src="${esc(avatar)}"
+              alt="${esc(name)}"
+              loading="lazy"
+            >
+
+            <span>
+              <span class="comment-author">${esc(name)}</span>
+              <span class="comment-date">@${esc(username)} · ${esc(date)}</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="comment-text">${esc(comment.content).replace(/\r?\n/g, "<br>")}</div>
+
+        <div class="comment-tools">
+          ${currentUser
+            ? `<button type="button" class="reply-button" data-id="${esc(comment.id)}">↩ Reply</button>`
+            : ""}
+        </div>
+
+        <div class="reply-area" id="reply-${esc(comment.id)}"></div>
+
+        ${!isReply && replies.length
+          ? `<div class="replies">${replies.map(reply => renderComment(reply, true)).join("")}</div>`
+          : ""}
+
+      </div>
+    `;
+  }
+
+  const topLevel = allComments.filter(c => !c.parent_id);
+
+  commentsList.innerHTML = topLevel
+    .map(comment => renderComment(comment))
+    .join("");
+}
+
+async function postComment(content, parentId = null) {
+
+  if (!currentUser) {
+    showNote("Please log in first.");
+    return false;
+  }
+
+  const { error } = await db
+    .from("comments")
+    .insert({
+      article_id: articleId,
+      user_id: currentUser.id,
+      parent_id: parentId,
+      content
+    });
+
+  if (error) {
+    showNote("Could not post comment: " + error.message);
+    return false;
+  }
+
+  showNote("Your comment has been posted!");
+  await loadComments();
+
+  return true;
+}
+
+document.addEventListener("click", async event => {
+
+  if (event.target.closest("#likeBtn")) {
+    await toggleLike();
+  }
+
+  if (event.target.closest("#saveBtn")) {
+    await toggleSave();
+  }
+
+  const replyButton = event.target.closest(".reply-button");
+
+  if (replyButton) {
+
+    const commentId = replyButton.dataset.id;
+    const area = document.getElementById("reply-" + commentId);
+
+    if (area.innerHTML) {
+      area.innerHTML = "";
+      return;
+    }
+
+    area.innerHTML = `
+      <form class="reply-form" data-parent="${esc(commentId)}">
+        <textarea maxlength="3000" required placeholder="Write your reply..."></textarea>    <button type="submit">Post Reply</button>
+  </form>
+`;
+
+}
+});
+
+commentForm.addEventListener("submit", async event => {
+
+event.preventDefault();
+
+const input = document.getElementById("commentInput");
+const button = document.getElementById("commentSubmit");
+
+const content = input.value.trim();
+if (!content) return;
+
+button.disabled = true;
+
+const success = await postComment(content);
+
+if (success) input.value = "";
+
+button.disabled = false;
+});
+
+commentsList.addEventListener("submit", async event => {
+
+const form = event.target.closest(".reply-form");
+if (!form) return;
+
+event.preventDefault();
+
+const input = form.querySelector("textarea");
+const button = form.querySelector("button");
+
+const content = input.value.trim();
+const parentId = form.dataset.parent;
+
+if (!content) return;
+
+button.disabled = true;
+
+await postComment(content, parentId);
+});
+
+async function start() {
+
+if (!window.phlexiSupabaseReady || !window.phlexiSupabase) {
+root.innerHTML = "<h1>Website configuration needed</h1><p>Supabase is not connected. Please check your configuration.</p>";
+return;
+}
+
+db = window.phlexiSupabase;
+
+await getUser();
+
+const loaded = await loadArticle();
+if (!loaded) return;
+
+updateCommentAccess();
+
+await loadLikesAndSaved();
+await loadComments();
+
+db.auth.onAuthStateChange(() => {
+setTimeout(async () => {
+await getUser();
+updateCommentAccess();
+await loadLikesAndSaved();
+await loadComments();
+}, 0);
+});
+}
+
+start();
+
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="maintenance.js"></script>
+</body>
+</html>

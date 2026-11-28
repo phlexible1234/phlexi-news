@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reader Dashboard | Phlexi~News</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:'DM Sans',sans-serif}
+header{padding:20px 5%;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-size:21px;font-weight:800;color:#d9ad50;text-decoration:none}
+header a{color:#d9ad50;text-decoration:none}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
+.welcome{background:#1c1c1c;padding:25px;border:1px solid #333;border-radius:12px}
+h1{font-family:'Playfair Display',serif;margin:0 0 8px}
+.gold{color:#d9ad50}
+.profile-row{display:flex;align-items:center;gap:16px;margin-top:20px}
+.avatar{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#333}
+.profile-row p{margin:5px 0;color:#aaa}
+.edit{display:inline-block;margin-top:10px;color:#d9ad50;text-decoration:none}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 20px}
+.tab{background:#202020;color:#ddd;border:1px solid #444;padding:12px 16px;border-radius:7px;cursor:pointer}
+.tab.active{background:#d9ad50;color:#111;border-color:#d9ad50;font-weight:700}
+.panel{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:22px;min-height:180px}
+.panel h2{margin-top:0;font-size:21px}
+.item{padding:15px 0;border-bottom:1px solid #333}
+.item:last-child{border-bottom:0}
+.item a{color:#e4bd69;text-decoration:none;font-weight:700}
+.item p{color:#aaa;margin:7px 0}
+.muted{color:#aaa}
+button.logout{background:#292929;border:1px solid #555;color:white;padding:10px 15px;border-radius:6px;cursor:pointer}
+footer{text-align:center;color:#777;padding:30px}
+
+.reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
+.reward-card{background:#222;border:1px solid #393939;border-radius:10px;padding:18px}
+.reward-card small{color:#aaa}
+.reward-number{font-size:30px;font-weight:800;color:#d9ad50;margin:8px 0}
+.rank-label{display:inline-block;padding:6px 12px;border:1px solid #d9ad50;border-radius:20px;color:#d9ad50;font-weight:700;margin-top:8px}
+.gold-button{background:#d9ad50;color:#111;border:0;border-radius:7px;padding:12px 18px;font-weight:800;cursor:pointer}
+.gold-button:disabled{opacity:.5;cursor:not-allowed}
+.reward-message{margin-top:12px;color:#d9ad50}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.badge{background:#222;border:1px solid #393939;border-radius:9px;padding:17px;text-align:center}
+.badge-icon{font-size:30px}
+.badge strong{display:block;margin:8px 0;color:#e4bd69}
+.badge small{color:#aaa}
+.leader-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #333}
+.leader-row:last-child{border:0}
+.leader-position{width:30px;color:#d9ad50;font-weight:800}
+.leader-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#333}
+.leader-info{flex:1;min-width:0}
+.leader-info strong{display:block}
+.leader-info small{color:#aaa}
+.leader-points{color:#d9ad50;font-weight:800}
+.notification{padding:14px;margin:12px 0;background:#222;border-radius:8px;border-left:3px solid #d9ad50}
+.notification.unread{background:#29251b}
+.notification p{margin:6px 0;color:#ccc}
+.notification small{color:#999}
+.notification button{background:transparent;border:0;color:#d9ad50;cursor:pointer;padding:5px 0}
+.points-history{font-size:14px;color:#ccc}
+.points-history strong{color:#d9ad50}
+
+@media(max-width:600px){
+header{padding:17px}
+.container{margin:22px auto}
+.welcome{padding:19px}
+.panel{padding:17px}
+.tab{font-size:13px;padding:10px}
+}
+</style></head><body><header>
+<a class="logo" href="index.html">PHLEXI~NEWS</a>
+<a href="index.html">← Back to Home</a>
+</header><main class="container"><section class="welcome">
+<h1>Reader <span class="gold">Dashboard.</span></h1>
+<p class="muted">Manage your reading activities, rewards and account.</p><div class="profile-row">
+<img id="avatar" class="avatar" src="" alt="Profile picture">
+<div>
+<strong id="readerName">Loading profile...</strong>
+<p id="readerUsername"></p>
+<a class="edit" href="profile.html">Edit My Profile →</a>
+</div>
+</div>
+</section><div class="tabs">
+<button class="tab active" data-panel="saved">Saved Articles</button>
+<button class="tab" data-panel="liked">Liked Articles</button>
+<button class="tab" data-panel="comments">My Comments</button>
+<button class="tab" data-panel="rewards">My Rewards</button>
+<button class="tab" data-panel="leaderboard">Leaderboard</button>
+<button class="tab" data-panel="notifications">Notifications</button>
+</div><section class="panel"><div id="saved" class="content">
+<h2>Saved Articles</h2>
+<div id="savedList" class="muted">Loading saved articles...</div>
+</div><div id="liked" class="content" hidden>
+<h2>Liked Articles</h2>
+<div id="likedList" class="muted">Loading liked articles...</div>
+</div><div id="comments" class="content" hidden>
+<h2>My Comments</h2>
+<div id="commentList" class="muted">Loading comments...</div>
+</div><div id="rewards" class="content" hidden>
+<h2>My <span class="gold">Rewards</span></h2><div class="reward-grid">
+<div class="reward-card">
+<small>Total Points</small>
+<div class="reward-number" id="totalPoints">0</div>
+<small>Your accumulated points</small>
+</div><div class="reward-card">
+<small>Current Rank</small>
+<div class="reward-number" id="currentRank">Bronze</div>
+<small>Your reader status</small>
+</div><div class="reward-card">
+<small>Achievements</small>
+<div class="reward-number" id="achievementCount">0</div>
+<small>Badges unlocked</small>
+</div>
+</div><div class="reward-card">
+<h3>🎁 Daily Login Reward</h3>
+<p class="muted">Claim your daily reward and earn 5 points.</p>
+<button class="gold-button" id="claimDaily">Claim 5 Points</button>
+<div class="reward-message" id="dailyMessage"></div>
+</div><h3 style="margin-top:30px">🏆 My Achievement Badges</h3>
+<div class="badge-grid" id="achievementList">
+<p class="muted">Loading achievements...</p>
+</div><h3 style="margin-top:30px">📊 Recent Points History</h3>
+<div id="pointsHistory" class="points-history">
+<p class="muted">Loading points history...</p>
+</div>
+</div><div id="leaderboard" class="content" hidden>
+<h2>🏆 Reader <span class="gold">Leaderboard</span></h2>
+<p class="muted">See how you rank among Phlexi~News readers.</p>
+<div id="leaderboardList">Loading leaderboard...</div>
+</div><div id="notifications" class="content" hidden>
+<h2>🔔 My <span class="gold">Notifications</span></h2>
+<div id="notificationList">Loading notifications...</div>
+</div></section><div style="margin-top:25px">
+<button class="logout" id="logoutBtn">Log Out</button>
+</div></main><footer>© Phlexi~News. Inform · Inspire · Connect.</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script>
+(() => {
+const db = window.phlexiSupabase;
+
+if (!db) {
+document.getElementById("readerName").textContent = "Website configuration error";
+return;
+}
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+function escapeHTML(value) {
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
+}
+
+function showItems(container, rows, type) {
+if (!rows || !rows.length) {
+container.innerHTML = '<p class="muted">Nothing here yet.</p>';
+return;
+}
+
+container.innerHTML = rows.map(row => {
+const article = row.articles;
+
+if (type !== "comments" && !article) return "";
+
+if (type === "comments") {
+return `
+<div class="item">
+<p>${escapeHTML(row.content)}</p>
+<p>On: ${escapeHTML(article?.title || "Article")}</p>
+<small class="muted">${new Date(row.created_at).toLocaleDateString()}</small>
+</div>`;
+}
+
+return `
+<div class="item">
+<a href="article.html?id=${encodeURIComponent(article.id)}">${escapeHTML(article.title)}</a>
+<p>${escapeHTML(article.category || "")}</p>
+</div>`;
+}).join("") || '<p class="muted">Nothing here yet.</p>';
+}
+
+async function loadArticles() {
+const user = currentUser;
+
+const [saved, liked, comments] = await Promise.all([
+db.from("saved_articles")
+.select("article_id,articles(id,title,category)")
+.eq("user_id",user.id),
+
+db.from("article_likes")
+.select("article_id,articles(id,title,category)")
+.eq("user_id",user.id),
+
+db.from("comments")
+.select("content,created_at,articles(title)")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false})
+]);
+
+if(saved.error) $("savedList").textContent = "Could not load saved articles.";
+else showItems($("savedList"),saved.data,"saved");
+
+if(liked.error) $("likedList").textContent = "Could not load liked articles.";
+else showItems($("likedList"),liked.data,"liked");
+
+if(comments.error) $("commentList").textContent = "Could not load comments.";
+else showItems($("commentList"),comments.data,"comments");
+}
+
+async function loadRewards() {
+const [points, achievements, history] = await Promise.all([
+db.from("reader_points")
+.select("total_points,current_rank")
+.eq("reader_id",currentUser.id)
+.maybeSingle(),
+
+db.from("reader_achievements")
+.select("earned_at,achievements(name,description,icon)")
+.eq("reader_id",currentUser.id)
+.order("earned_at",{ascending:false}),
+
+db.from("point_transactions")
+.select("points,activity,created_at")
+.eq("reader_id",currentUser.id)
+.order("created_at",{ascending:false})
+.limit(10)
+]);
+
+if(points.error) {
+$("totalPoints").textContent = "Unavailable";
+$("currentRank").textContent = "Unavailable";
+} else {
+$("totalPoints").textContent = points.data?.total_points ?? 0;
+$("currentRank").textContent = points.data?.current_rank || "Bronze";
+}
+
+if(achievements.error) {
+$("achievementList").innerHTML = '<p class="muted">Could not load badges.</p>';
+} else {
+const rows = achievements.data || [];
+$("achievementCount").textContent = rows.length;
+
+$("achievementList").innerHTML = rows.length
+? rows.map(row => `
+<div class="badge">
+<div class="badge-icon">${escapeHTML(row.achievements?.icon || "🏆")}</div>
+<strong>${escapeHTML(row.achievements?.name || "Achievement")}</strong>
+<small>${escapeHTML(row.achievements?.description || "")}</small>
+</div>
+`).join("")
+: '<p class="muted">No achievements unlocked yet. Keep participating!</p>';
+}
+
+if(history.error) {
+$("pointsHistory").innerHTML = '<p class="muted">Could not load points history.</p>';
+} else {
+const rows = history.data || [];
+
+$("pointsHistory").innerHTML = rows.length
+? rows.map(row => `
+<div class="item">
+<strong>+${escapeHTML(row.points)} points</strong>
+<p>${escapeHTML(row.activity)}</p>
+<small class="muted">${new Date(row.created_at).toLocaleString()}</small>
+</div>
+`).join("")
+: '<p class="muted">No points earned yet.</p>';
+}
+}
+
+async function loadLeaderboard() {
+const {data,error} = await db.rpc("get_reader_leaderboard");
+
+if(error) {
+$("leaderboardList").innerHTML =
+'<p class="muted">Could not load leaderboard. Please check the leaderboard database function.</p>';
+return;
+}
+
+if(!data || !data.length) {
+$("leaderboardList").innerHTML =
+'<p class="muted">No readers on the leaderboard yet. Start earning points!</p>';
+return;
+}
+
+$("leaderboardList").innerHTML = data.map((reader,index) => `
+<div class="leader-row">
+<div class="leader-position">#${index + 1}</div>
+<img class="leader-avatar"
+src="${escapeHTML(reader.avatar_url || "https://placehold.co/100x100/222222/d9ad50?text=P")}"
+alt="">
+<div class="leader-info">
+<strong>${escapeHTML(reader.display_name || "Phlexi Reader")}</strong>
+<small>@${escapeHTML(reader.username || "reader")} · ${escapeHTML(reader.current_rank)}</small>
+</div>
+<div class="leader-points">${escapeHTML(reader.total_points)} pts</div>
+</div>
+`).join("");
+}
+
+async function loadNotifications() {
+const {data,error} = await db
+.from("reader_notifications")
+.select("id,title,message,notification_type,is_read,created_at")
+.eq("reader_id",currentUser.id)
+.order("created_at",{ascending:false})
+.limit(50);
+
+if(error) {
+$("notificationList").innerHTML =
+'<p class="muted">Could not load notifications.</p>';
+return;
+}
+
+if(!data || !data.length) {
+$("notificationList").innerHTML =
+'<p class="muted">You have no notifications yet.</p>';
+return;
+}
+
+$("notificationList").innerHTML = data.map(note => `
+<div class="notification ${note.is_read ? "" : "unread"}">
+<strong>${escapeHTML(note.title)}</strong>
+<p>${escapeHTML(note.message)}</p>
+<small>${new Date(note.created_at).toLocaleString()}</small>
+${note.is_read ? "" : `
+<br><button onclick="window.phlexiMarkNotificationRead(${Number(note.id)})">
+Mark as read
+</button>`}
+</div>
+`).join("");
+}
+
+window.phlexiMarkNotificationRead = async function(id) {
+const {data,error} = await db.rpc("mark_notification_read",{
+p_notification_id:id
+});
+
+if(error || !data) {
+alert("Could not mark notification as read.");
+return;
+}
+
+loadNotifications();
+};
+
+async function claimDailyReward() {
+const button = $("claimDaily");
+const message = $("dailyMessage");
+
+button.disabled = true;
+button.textContent = "Processing...";
+
+const {data,error} = await db.rpc("claim_daily_login_reward");
+
+if(error) {
+message.textContent = error.message;
+button.disabled = false;
+button.textContent = "Claim 5 Points";
+return;
+}
+
+message.textContent = data;
+
+await loadRewards();
+await loadNotifications();
+
+button.textContent = data.includes("Congratulations")
+? "Reward Claimed"
+: "Already Claimed";
+
+}
+
+async function loadDashboard() {
+const {data:{user},error:authError} = await db.auth.getUser();
+
+if(authError || !user) {
+location.href = "auth.html";
+return;
+}
+
+currentUser = user;
+
+const {data:profile} = await db
+.from("public_profiles")
+.select("display_name,username,avatar_url")
+.eq("id",user.id)
+.maybeSingle();
+
+$("readerName").textContent = profile?.display_name || user.email;
+$("readerUsername").textContent = profile?.username ? "@" + profile.username : "";
+
+$("avatar").src = profile?.avatar_url ||
+"https://placehold.co/100x100/222222/d9ad50?text=P";
+
+await Promise.all([
+loadArticles(),
+loadRewards(),
+loadLeaderboard(),
+loadNotifications()
+]);
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+button.addEventListener("click",() => {
+document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+button.classList.add("active");
+
+document.querySelectorAll(".content").forEach(panel => panel.hidden = true);
+$(button.dataset.panel).hidden = false;
+});
+});
+
+$("claimDaily").addEventListener("click",claimDailyReward);
+
+$("logoutBtn").addEventListener("click",async () => {
+await db.auth.signOut();
+location.href = "index.html";
+});
+
+loadDashboard();
+
+})();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="maintenance.js"></script></body>
+</html>
