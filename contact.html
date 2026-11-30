@@ -1,7 +1,559 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact | Phlexi~News</title><link rel="stylesheet" href="styles.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"></head><body><div class="topbar"><div class="container topbar-inner"><span>PHLEXI~NEWS</span><a href="index.html">← Home</a></div></div><header class="header"><div class="container header-inner"><a class="logo" href="index.html"><span class="logo-icon">P<span>~</span></span><span class="logo-word">PHLEXI<span>~</span>NEWS<small>INFORM · INSPIRE · CONNECT</small></span></a></div></header><section class="inner-hero"><div class="container"><span class="eyebrow">GET IN TOUCH</span><h1>Contact the newsroom.</h1><p>Have a tip, feedback, correction or collaboration idea? We'd like to hear from you.</p></div></section><main class="container prose"><h2>Reach out</h2><p>Contact Phlexi~News about story tips, feedback, corrections, partnerships or general enquiries.</p><div class="contact-box"><p><strong>Email:</strong> <a href="mailto:hello@phlexinews.com">hello@phlexinews.com</a> <span class="form-help">(set up this mailbox before launch)</span></p><p><strong>Social:</strong> Add your official social media links here.</p></div><h2>Send a message</h2><form class="contact-form" id="contactForm"><input id="contactName" required maxlength="100" placeholder="Your name"><input id="contactEmail" type="email" required maxlength="254" placeholder="Your email"><input id="contactSubject" maxlength="180" placeholder="Subject"><textarea id="contactMessage" required maxlength="5000" placeholder="Your message"></textarea><button type="submit">Send message →</button><span id="contactNote" class="form-help" role="status">Your message will be sent to the Phlexi~News admin inbox.</span></form></main><footer><div class="container footer-bottom"><span>© <span id="year"></span> Phlexi~News</span><a href="index.html">Home</a></div></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script>
-document.querySelector("#year").textContent=new Date().getFullYear();
-document.querySelector("#contactForm").addEventListener("submit",async e=>{e.preventDefault();const note=document.querySelector("#contactNote");if(!window.phlexiSupabaseReady||!window.phlexiSupabase){note.textContent="The contact form is not connected yet. Please try again later.";return;}note.textContent="Sending…";const payload={name:document.querySelector("#contactName").value.trim(),email:document.querySelector("#contactEmail").value.trim(),subject:document.querySelector("#contactSubject").value.trim(),message:document.querySelector("#contactMessage").value.trim()};const {error}=await window.phlexiSupabase.from("contact_messages").insert(payload);note.textContent=error?"Sorry, your message could not be sent. Please try again.":"Your message has been received. Thank you for contacting Phlexi~News!";if(!error)e.target.reset();});
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Contact Us | Phlexi~News</title>
+
+<meta name="description" content="Contact Phlexi~News for general enquiries, story tips, feedback, corrections, partnerships and advertising enquiries.">
+
+<link rel="stylesheet" href="styles.css">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+.contact-content{
+  max-width:1050px;
+  margin:0 auto;
+  padding:50px 22px 80px;
+}
+
+.contact-intro{
+  max-width:750px;
+  margin-bottom:35px;
+}
+
+.contact-intro p{
+  color:#555;
+  line-height:1.9;
+  font-size:15px;
+}
+
+.contact-grid{
+  display:grid;
+  grid-template-columns:0.85fr 1.4fr;
+  gap:25px;
+  align-items:start;
+}
+
+.contact-info,
+.contact-form-card{
+  background:#fff;
+  border:1px solid #e8e2d7;
+  border-radius:10px;
+  padding:28px;
+}
+
+.contact-info h2,
+.contact-form-card h2{
+  font-family:'Playfair Display',serif;
+  font-size:25px;
+  margin:0 0 15px;
+}
+
+.contact-info>p{
+  color:#666;
+  line-height:1.8;
+  font-size:14px;
+}
+
+.contact-detail{
+  padding:17px 0;
+  border-bottom:1px solid #eee;
+}
+
+.contact-detail:last-child{
+  border-bottom:0;
+}
+
+.contact-detail strong{
+  display:block;
+  margin-bottom:6px;
+  color:#171717;
+}
+
+.contact-detail a{
+  color:#9a722b;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+
+.contact-detail span{
+  color:#666;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.contact-form-card>p{
+  color:#666;
+  font-size:14px;
+  line-height:1.8;
+  margin-bottom:22px;
+}
+
+.contact-form{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.contact-form label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:7px;
+  color:#222;
+}
+
+.contact-form input,
+.contact-form textarea,
+.contact-form select{
+  width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  background:#fff;
+  color:#222;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  outline:none;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.contact-form select:focus{
+  border-color:#c49a45;
+  box-shadow:0 0 0 2px rgba(196,154,69,.12);
+}
+
+.contact-form textarea{
+  min-height:160px;
+  resize:vertical;
+}
+
+.contact-form button{
+  border:0;
+  border-radius:6px;
+  padding:15px 22px;
+  background:#c49a45;
+  color:#111;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  transition:background .2s ease;
+}
+
+.contact-form button:hover{
+  background:#d5b15f;
+}
+
+.contact-form button:disabled{
+  opacity:.65;
+  cursor:not-allowed;
+}
+
+.form-help{
+  display:block;
+  color:#777;
+  font-size:12px;
+  line-height:1.7;
+  margin-top:5px;
+}
+
+#contactNote{
+  padding:10px 0;
+  font-size:13px;
+}
+
+.contact-actions{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:18px;
+}
+
+.contact-action{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 16px;
+  border-radius:6px;
+  font-size:14px;
+  font-weight:800;
+  text-decoration:none;
+  transition:opacity .2s ease;
+}
+
+.contact-action:hover{
+  opacity:.85;
+}
+
+.email-action{
+  background:#f5eddd;
+  color:#75531c;
+}
+
+.whatsapp-action{
+  background:#168b52;
+  color:#fff;
+}
+
+.contact-bottom{
+  margin-top:35px;
+  padding:28px;
+  background:#171717;
+  border-left:5px solid #c49a45;
+  border-radius:6px;
+}
+
+.contact-bottom h2{
+  color:#d4af37;
+  font-family:'Playfair Display',serif;
+  margin:0 0 10px;
+}
+
+.contact-bottom p{
+  color:#eee;
+  line-height:1.8;
+  font-size:14px;
+  margin:0;
+}
+
+@media(max-width:750px){
+  .contact-grid{
+    grid-template-columns:1fr;
+  }
+
+  .contact-content{
+    padding:35px 17px 60px;
+  }
+
+  .contact-info,
+  .contact-form-card{
+    padding:22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>PHLEXI~NEWS</span>
+    <a href="index.html">← Home</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header-inner">
+
+    <a class="logo" href="index.html">
+      <span class="logo-icon">P<span>~</span></span>
+
+      <span class="logo-word">
+        PHLEXI<span>~</span>NEWS
+        <small>INFORM · INSPIRE · CONNECT</small>
+      </span>
+    </a>
+
+  </div>
+</header>
+
+<section class="inner-hero">
+  <div class="container">
+
+    <span class="eyebrow">WE'D LOVE TO HEAR FROM YOU</span>
+
+    <h1>Contact Phlexi~News.</h1>
+
+    <p>
+      Have a question, a story to share, feedback or a
+      collaboration idea? Get in touch with our team.
+    </p>
+
+  </div>
+</section>
+
+<main class="container contact-content">
+
+  <div class="contact-intro">
+
+    <h2>Let's Connect</h2>
+
+    <p>
+      At Phlexi~News, we value communication with our readers,
+      contributors and partners. Whether you want to share a
+      news tip, report an error, ask a question or discuss a
+      business opportunity, we'd be glad to hear from you.
+    </p>
+
+  </div>
+
+  <div class="contact-grid">
+
+    <section class="contact-info">
+
+      <h2>Get in Touch</h2>
+
+      <p>
+        Choose the type of enquiry that best describes
+        your reason for contacting us.
+      </p>
+
+      <div class="contact-detail">
+        <strong>✉ General Enquiries</strong>
+        <span>
+          Questions about Phlexi~News, our website
+          or published content.
+        </span>
+      </div>
+
+      <div class="contact-detail">
+        <strong>📰 News Tips & Story Submissions</strong>
+        <span>
+          Have information or a story you think
+          deserves attention? Send it to us.
+        </span>
+      </div>
+
+      <div class="contact-detail">
+        <strong>✍ Corrections & Feedback</strong>
+        <span>
+          Let us know if you notice an error or
+          have feedback about an article.
+        </span>
+      </div>
+
+      <div class="contact-detail">
+        <strong>🤝 Partnerships & Advertising</strong>
+        <span>
+          Contact us about advertising, promotions,
+          collaborations and business opportunities.
+        </span>
+      </div>
+
+      <div class="contact-detail">
+        <strong>Email Address</strong>
+        <a href="mailto:phlexiblephavour@gmail.com">
+          phlexiblephavour@gmail.com
+        </a>
+      </div>
+
+      <div class="contact-detail">
+        <strong>WhatsApp</strong>
+        <span>
+          Prefer chatting directly? Reach us on WhatsApp.
+        </span>
+
+        <div class="contact-actions">
+
+          <a
+            class="contact-action whatsapp-action"
+            href="https://wa.me/2349066832261"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            💬 Chat with us on WhatsApp
+          </a>
+
+          <a
+            class="contact-action email-action"
+            href="mailto:phlexiblephavour@gmail.com"
+          >
+            ✉ Send us an Email
+          </a>
+
+        </div>
+      </div>
+
+    </section>
+
+    <section class="contact-form-card">
+
+      <h2>Send Us a Message</h2>
+
+      <p>
+        Complete the form below. Your message will be saved
+        for our team to review through the admin dashboard.
+      </p>
+
+      <form class="contact-form" id="contactForm">
+
+        <div>
+          <label for="contactName">Your Name *</label>
+          <input
+            id="contactName"
+            name="name"
+            type="text"
+            required
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Enter your full name"
+          >
+        </div>
+
+        <div>
+          <label for="contactEmail">Email Address *</label>
+          <input
+            id="contactEmail"
+            name="email"
+            type="email"
+            required
+            maxlength="254"
+            autocomplete="email"
+            placeholder="Enter your email address"
+          >
+        </div>
+
+        <div>
+          <label for="contactSubject">Enquiry Type</label>
+          <select id="contactSubject" name="subject">
+
+            <option value="General Enquiry">General Enquiry</option>
+            <option value="News Tip or Story Submission">News Tip or Story Submission</option>
+            <option value="Correction or Feedback">Correction or Feedback</option>
+            <option value="Advertising Enquiry">Advertising Enquiry</option>
+            <option value="Partnership or Collaboration">Partnership or Collaboration</option>
+            <option value="Technical Support">Technical Support</option>
+            <option value="Other">Other</option>
+
+          </select>
+        </div>
+
+        <div>
+          <label for="contactMessage">Your Message *</label>
+          <textarea
+            id="contactMessage"
+            name="message"
+            required
+            maxlength="5000"
+            placeholder="Write your message here..."
+          ></textarea>
+        </div>
+
+        <button type="submit" id="contactSubmit">
+          Send Message →
+        </button>
+
+        <span
+          id="contactNote"
+          class="form-help"
+          role="status"
+          aria-live="polite"
+        >
+          Your message will be saved securely for our team to review.
+        </span>
+
+      </form>
+
+    </section>
+
+  </div>
+
+  <div class="contact-bottom">
+
+    <h2>Your Voice Matters.</h2>
+
+    <p>
+      Every message helps us understand our readers better
+      and continue improving Phlexi~News. Thank you for
+      taking the time to reach out to us.
+    </p>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="container footer-bottom">
+
+    <span>
+      © <span id="year"></span> Phlexi~News. All rights reserved.
+    </span>
+
+    <a href="index.html">Home</a>
+
+  </div>
+</footer>
+
+<script>
+document.querySelector("#year").textContent =
+  new Date().getFullYear();
+
+document.querySelector("#contactForm").addEventListener("submit", async function(e){
+
+  e.preventDefault();
+
+  const form = e.target;
+  const note = document.querySelector("#contactNote");
+  const button = document.querySelector("#contactSubmit");
+
+  if (!window.phlexiSupabaseReady || !window.phlexiSupabase) {
+    note.textContent =
+      "The contact form is temporarily unavailable. Please try again later.";
+    return;
+  }
+
+  const payload = {
+    name: document.querySelector("#contactName").value.trim(),
+    email: document.querySelector("#contactEmail").value.trim(),
+    subject: document.querySelector("#contactSubject").value.trim(),
+    message: document.querySelector("#contactMessage").value.trim()
+  };
+
+  if (!payload.name || !payload.email || !payload.message) {
+    note.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+  note.textContent = "Sending your message...";
+
+  try {
+
+    const { error } = await window.phlexiSupabase
+      .from("contact_messages")
+      .insert(payload);
+
+    if (error) {
+      console.error("Contact form error:", error);
+      note.textContent =
+        "Sorry, your message could not be sent. Please try again.";
+      return;
+    }
+
+    note.textContent =
+      "Your message has been received. Thank you for contacting Phlexi~News!";
+
+    form.reset();
+
+  } catch (error) {
+
+    console.error("Contact form error:", error);
+
+    note.textContent =
+      "Something went wrong. Please try again later.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Send Message →";
+
+  }
+
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="supabase.js"></script>
-<script src="maintenance.js"></script></body></html>
+<script src="maintenance.js"></script>
+
+</body>
+</html>

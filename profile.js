@@ -1,246 +1,365 @@
 (() => {
-const db = window.phlexiSupabase;
+    "use strict";
 
-const loginMessage = document.getElementById("loginMessage");
-const profileContent = document.getElementById("profileContent");
-const profileForm = document.getElementById("profileForm");
-const editSection = document.getElementById("editSection");
-const profileNote = document.getElementById("profileNote");
+    const db = window.phlexiSupabase;
 
-const $ = (id) => document.getElementById(id);
+    const $ = (id) => document.getElementById(id);
 
-let currentUser = null;
-let currentProfile = null;
-let viewingOwnProfile = false;
+    const loginMessage = $("loginMessage");
+    const profileContent = $("profileContent");
+    const profileForm = $("profileForm");
+    const editSection = $("editSection");
+    const profileNote = $("profileNote");
 
-function showNote(message, success = false) {
-profileNote.textContent = message;
-profileNote.style.color = success ? "#65d68a" : "#d4af37";
-}
+    let currentUser = null;
+    let currentProfile = null;
+    let viewingOwnProfile = false;
 
-function showLoginRequired(message) {
-loginMessage.classList.remove("hidden");
-profileContent.classList.add("hidden");
+    function showNote(message, success = false) {
+        if (!profileNote) return;
 
-if (message) {
-  loginMessage.querySelector("p").textContent = message;
-}
+        profileNote.textContent = message;
+        profileNote.style.color = success ? "#65d68a" : "#d4af37";
+    }
 
-}
+    function showMessage(message) {
+        if (loginMessage) {
+            loginMessage.classList.remove("hidden");
 
-function displayProfile(profile) {
-$("profileName").textContent =
-profile.display_name || "Phlexi~News Reader";
+            const paragraph = loginMessage.querySelector("p");
 
-$("profileUsername").textContent =
-  "@" + (profile.username || "reader");
+            if (paragraph) {
+                paragraph.textContent = message;
+            }
+        }
 
-$("profileBio").textContent =
-  profile.bio || "No bio added yet.";
+        if (profileContent) {
+            profileContent.classList.add("hidden");
+        }
+    }
 
-$("profileJoined").textContent =
-  "Member since " +
-  new Date(profile.created_at).toLocaleDateString("en-NG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
+    function displayProfile(profile) {
+        $("profileName").textContent =
+            profile.display_name || "Phlexi~News Reader";
 
-$("profileAvatar").src =
-  profile.avatar_url ||
-  "https://placehold.co/200x200/222/d4af37?text=Profile";
+        $("profileUsername").textContent =
+            "@" + (profile.username || "reader");
 
-}
+        $("profileBio").textContent =
+            profile.bio || "No bio added yet.";
 
-async function loadProfile() {
-if (!window.phlexiSupabaseReady || !db) {
-showLoginRequired("Supabase is not configured.");
-return;
-}
+        const joinedDate = profile.created_at
+            ? new Date(profile.created_at)
+            : null;
 
-const { data: authData } = await db.auth.getUser();
-currentUser = authData?.user || null;
+        $("profileJoined").textContent =
+            joinedDate && !Number.isNaN(joinedDate.getTime())
+                ? "Member since " +
+                  joinedDate.toLocaleDateString("en-NG", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric"
+                  })
+                : "";
 
-const params = new URLSearchParams(window.location.search);
-const requestedId = params.get("id");
+        $("profileAvatar").src =
+            profile.avatar_url ||
+            "https://placehold.co/200x200/222/d4af37?text=Profile";
+    }
 
-const profileId = requestedId || currentUser?.id;
+    async function loadProfile() {
+        try {
+            if (!db) {
+                showMessage("Supabase connection is unavailable.");
+                return;
+            }
 
-if (!profileId) {
-  showLoginRequired("Please log in to view your profile.");
-  return;
-}
+            if (!window.phlexiSupabaseReady) {
+                showMessage(
+                    "Supabase is not configured. Check your Supabase configuration."
+                );
+                return;
+            }
 
-viewingOwnProfile =
-  Boolean(currentUser && currentUser.id === profileId);
+            const {
+                data: authData,
+                error: authError
+            } = await db.auth.getUser();
 
-const { data: profile, error } = await db
-  .from("public_profiles")
-  .select("id, display_name, username, bio, avatar_url, created_at")
-  .eq("id", profileId)
-  .single();
+            if (authError) {
+                console.error("Authentication error:", authError);
+                showMessage(
+                    "Could not verify your login session: " +
+                    authError.message
+                );
+                return;
+            }
 
-if (error || !profile) {
-  showLoginRequired("This profile could not be found.");
-  return;
-}
+            currentUser = authData?.user || null;
 
-currentProfile = profile;
-displayProfile(profile);
+            const params = new URLSearchParams(
+                window.location.search
+            );
 
-profileContent.classList.remove("hidden");
-loginMessage.classList.add("hidden");
+            const requestedId =
+                params.get("user") || params.get("id");
 
-if (viewingOwnProfile) {
-  $("editProfileBtn").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
-} else {
-  $("editProfileBtn").classList.add("hidden");
-  $("logoutBtn").classList.add("hidden");
-  editSection.classList.add("hidden");
-}
+            const profileId = requestedId || currentUser?.id;
 
-document.title =
-  profile.display_name + " | Phlexi~News";
+            if (!profileId) {
+                showMessage(
+                    "No active login session was found. Please log in again."
+                );
+                return;
+            }
 
-}
+            viewingOwnProfile = Boolean(
+                currentUser && currentUser.id === profileId
+            );
 
-$("editProfileBtn").addEventListener("click", () => {
-if (!viewingOwnProfile) return;
+            const {
+                data: profile,
+                error: profileError
+            } = await db
+                .from("public_profiles")
+                .select(
+                    "id, display_name, username, bio, avatar_url, created_at"
+                )
+                .eq("id", profileId)
+                .maybeSingle();
 
-editSection.classList.remove("hidden");
+            if (profileError) {
+                console.error("Profile database error:", profileError);
 
-$("displayName").value = currentProfile.display_name || "";
-$("username").value = currentProfile.username || "";
-$("bioInput").value = currentProfile.bio || "";
+                showMessage(
+                    "Could not retrieve profile: " +
+                    profileError.message
+                );
 
-showNote("");
+                return;
+            }
 
-editSection.scrollIntoView({ behavior: "smooth" });
+            if (!profile) {
+                showMessage("This reader profile could not be found.");
+                return;
+            }
 
-});
+            currentProfile = profile;
 
-$("cancelEditBtn").addEventListener("click", () => {
-editSection.classList.add("hidden");
-showNote("");
-});
+            displayProfile(profile);
 
-profileForm.addEventListener("submit", async (event) => {
-event.preventDefault();
+            profileContent.classList.remove("hidden");
+            loginMessage.classList.add("hidden");
 
-if (!currentUser || !viewingOwnProfile) return;
+            $("editProfileBtn").classList.toggle(
+                "hidden",
+                !viewingOwnProfile
+            );
 
-const displayName = $("displayName").value.trim();
+            $("logoutBtn").classList.toggle(
+                "hidden",
+                !viewingOwnProfile
+            );
 
-const username = $("username").value
-  .trim()
-  .replace(/^@/, "")
-  .toLowerCase();
+            if (!viewingOwnProfile) {
+                editSection.classList.add("hidden");
+            }
 
-const bio = $("bioInput").value.trim();
-const file = $("avatarFile").files[0];
+            document.title =
+                (profile.display_name || "Reader") +
+                " | Phlexi~News";
 
-if (!displayName || !username) {
-  showNote("Please enter your name and username.");
-  return;
-}
+        } catch (error) {
+            console.error("Profile loading failed:", error);
 
-if (!/^[a-z0-9_]{3,25}$/.test(username)) {
-  showNote("Username must contain 3–25 letters, numbers or underscores.");
-  return;
-}
+            showMessage(
+                "Profile loading failed: " +
+                (error.message || "Unknown error")
+            );
+        }
+    }
 
-if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-  showNote("Please select a JPG, PNG or WEBP image.");
-  return;
-}
+    $("editProfileBtn").addEventListener("click", () => {
+        if (!viewingOwnProfile || !currentProfile) return;
 
-if (file && file.size > 5 * 1024 * 1024) {
-  showNote("Your picture must be smaller than 5MB.");
-  return;
-}
+        editSection.classList.remove("hidden");
 
-const saveButton = $("saveProfileBtn");
-saveButton.disabled = true;
-saveButton.textContent = "Saving...";
+        $("displayName").value =
+            currentProfile.display_name || "";
 
-try {
-  let avatarUrl = currentProfile.avatar_url || null;
+        $("username").value =
+            currentProfile.username || "";
 
-  if (file) {
-    const extension = file.name.split(".").pop().toLowerCase();
-    const filePath =
-      currentUser.id + "/avatar-" + Date.now() + "." + extension;
+        $("bioInput").value =
+            currentProfile.bio || "";
 
-    const { error: uploadError } = await db.storage
-      .from("profile-photos")
-      .upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: false
-      });
+        $("avatarFile").value = "";
 
-    if (uploadError) throw uploadError;
+        showNote("");
 
-    const { data: imageData } = db.storage
-      .from("profile-photos")
-      .getPublicUrl(filePath);
+        editSection.scrollIntoView({
+            behavior: "smooth"
+        });
+    });
 
-    avatarUrl = imageData.publicUrl;
-  }
+    $("cancelEditBtn").addEventListener("click", () => {
+        editSection.classList.add("hidden");
+        showNote("");
+    });
 
-  const { error: updateError } = await db
-    .from("profiles")
-    .update({
-      display_name: displayName,
-      username,
-      bio,
-      avatar_url: avatarUrl
-    })
-    .eq("id", currentUser.id);
+    profileForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-  if (updateError) throw updateError;
+        if (!currentUser || !viewingOwnProfile || !currentProfile) {
+            return;
+        }
 
-  const { data: updatedProfile, error: reloadError } = await db
-    .from("public_profiles")
-    .select("id, display_name, username, bio, avatar_url, created_at")
-    .eq("id", currentUser.id)
-    .single();
+        const displayName = $("displayName").value.trim();
 
-  if (reloadError) throw reloadError;
+        const username = $("username").value
+            .trim()
+            .replace(/^@/, "")
+            .toLowerCase();
 
-  currentProfile = updatedProfile;
-  displayProfile(updatedProfile);
+        const bio = $("bioInput").value.trim();
+        const file = $("avatarFile").files[0];
 
-  $("avatarFile").value = "";
-  editSection.classList.add("hidden");
+        if (!displayName || !username) {
+            showNote("Please enter your name and username.");
+            return;
+        }
 
-  showNote("Your profile has been updated successfully!", true);
+        if (!/^[a-z0-9_]{3,25}$/.test(username)) {
+            showNote(
+                "Username must contain 3–25 letters, numbers or underscores."
+            );
+            return;
+        }
 
-} catch (error) {
-  console.error(error);
+        if (
+            file &&
+            !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+        ) {
+            showNote("Please select a JPG, PNG or WEBP image.");
+            return;
+        }
 
-  if (
-    error.code === "23505" ||
-    error.message?.toLowerCase().includes("duplicate")
-  ) {
-    showNote("That username is already taken.");
-  } else {
-    showNote("Could not save your profile: " + error.message);
-  }
-} finally {
-  saveButton.disabled = false;
-  saveButton.textContent = "Save Profile";
-}
+        if (file && file.size > 5 * 1024 * 1024) {
+            showNote("Your picture must be smaller than 5MB.");
+            return;
+        }
 
-});
+        const saveButton = $("saveProfileBtn");
 
-$("logoutBtn").addEventListener("click", async () => {
-if (!viewingOwnProfile) return;
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
 
-await db.auth.signOut();
-window.location.href = "auth.html";
+        try {
+            let avatarUrl = currentProfile.avatar_url || null;
 
-});
+            if (file) {
+                const extension =
+                    file.name.split(".").pop().toLowerCase();
 
-loadProfile();
+                const filePath =
+                    currentUser.id +
+                    "/avatar-" +
+                    Date.now() +
+                    "." +
+                    extension;
+
+                const {
+                    error: uploadError
+                } = await db.storage
+                    .from("profile-photos")
+                    .upload(filePath, file, {
+                        cacheControl: "3600",
+                        upsert: false
+                    });
+
+                if (uploadError) throw uploadError;
+
+                const {
+                    data: imageData
+                } = db.storage
+                    .from("profile-photos")
+                    .getPublicUrl(filePath);
+
+                avatarUrl = imageData.publicUrl;
+            }
+
+            const {
+                error: updateError
+            } = await db
+                .from("profiles")
+                .update({
+                    display_name: displayName,
+                    username: username,
+                    bio: bio,
+                    avatar_url: avatarUrl
+                })
+                .eq("id", currentUser.id);
+
+            if (updateError) throw updateError;
+
+            const {
+                data: updatedProfile,
+                error: reloadError
+            } = await db
+                .from("public_profiles")
+                .select(
+                    "id, display_name, username, bio, avatar_url, created_at"
+                )
+                .eq("id", currentUser.id)
+                .single();
+
+            if (reloadError) throw reloadError;
+
+            currentProfile = updatedProfile;
+
+            displayProfile(updatedProfile);
+
+            $("avatarFile").value = "";
+            editSection.classList.add("hidden");
+
+            showNote(
+                "Your profile has been updated successfully!",
+                true
+            );
+
+        } catch (error) {
+            console.error("Profile update failed:", error);
+
+            if (
+                error.code === "23505" ||
+                error.message?.toLowerCase().includes("duplicate")
+            ) {
+                showNote("That username is already taken.");
+            } else {
+                showNote(
+                    "Could not save your profile: " +
+                    error.message
+                );
+            }
+
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Profile";
+        }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+        if (!viewingOwnProfile || !db) return;
+
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            showNote("Could not log out: " + error.message);
+            return;
+        }
+
+        window.location.href = "auth.html";
+    });
+
+    loadProfile();
 })();

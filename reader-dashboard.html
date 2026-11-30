@@ -1,9 +1,13 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reader Dashboard | Phlexi~News</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><style>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:#fff;font-family:'DM Sans',sans-serif}
 header{padding:20px 5%;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:15px}
@@ -20,6 +24,7 @@ h1{font-family:'Playfair Display',serif;margin:0 0 8px}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 20px}
 .tab{background:#202020;color:#ddd;border:1px solid #444;padding:12px 16px;border-radius:7px;cursor:pointer}
 .tab.active{background:#d9ad50;color:#111;border-color:#d9ad50;font-weight:700}
+.tab-link{display:inline-block;text-decoration:none}
 .panel{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:22px;min-height:180px}
 .panel h2{margin-top:0;font-size:21px}
 .item{padding:15px 0;border-bottom:1px solid #333}
@@ -29,15 +34,13 @@ h1{font-family:'Playfair Display',serif;margin:0 0 8px}
 .muted{color:#aaa}
 button.logout{background:#292929;border:1px solid #555;color:white;padding:10px 15px;border-radius:6px;cursor:pointer}
 footer{text-align:center;color:#777;padding:30px}
-
 .reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
 .reward-card{background:#222;border:1px solid #393939;border-radius:10px;padding:18px}
 .reward-card small{color:#aaa}
-.reward-number{font-size:30px;font-weight:800;color:#d9ad50;margin:8px 0}
-.rank-label{display:inline-block;padding:6px 12px;border:1px solid #d9ad50;border-radius:20px;color:#d9ad50;font-weight:700;margin-top:8px}
+.reward-number{font-size:30px;font-weight:800;color:#d9ad50;margin:8px 0;overflow-wrap:anywhere}
 .gold-button{background:#d9ad50;color:#111;border:0;border-radius:7px;padding:12px 18px;font-weight:800;cursor:pointer}
 .gold-button:disabled{opacity:.5;cursor:not-allowed}
-.reward-message{margin-top:12px;color:#d9ad50}
+.reward-message{margin-top:12px;color:#d9ad50;overflow-wrap:anywhere}
 .badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
 .badge{background:#222;border:1px solid #393939;border-radius:9px;padding:17px;text-align:center}
 .badge-icon{font-size:30px}
@@ -58,6 +61,64 @@ footer{text-align:center;color:#777;padding:30px}
 .notification button{background:transparent;border:0;color:#d9ad50;cursor:pointer;padding:5px 0}
 .points-history{font-size:14px;color:#ccc}
 .points-history strong{color:#d9ad50}
+.wallet-card{background:#222;border:1px solid #393939;border-radius:10px;padding:18px;margin:18px 0}
+.wallet-card h3{margin-top:0}
+.form-group{margin:13px 0}
+.form-group label{display:block;margin-bottom:7px;color:#ddd;font-size:14px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;background:#151515;border:1px solid #484848;border-radius:7px;color:#fff;font:inherit}
+.form-group input:focus,.form-group select:focus{outline:1px solid #d9ad50;border-color:#d9ad50}
+.wallet-message{padding:12px;margin:12px 0;border-radius:7px;background:#29251b;color:#e4bd69;overflow-wrap:anywhere}
+.withdrawal-row{padding:15px 0;border-bottom:1px solid #393939}
+.withdrawal-row:last-child{border-bottom:0}
+.status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800;text-transform:capitalize}
+.status.pending{background:#443819;color:#f2cf75}
+.status.approved{background:#183d35;color:#80dfbd}
+.status.paid{background:#193d25;color:#8be5a1}
+.status.rejected{background:#492323;color:#ff9999}
+
+.how-rewards-btn{
+background:#d4af37;color:#111;border:none;padding:11px 18px;
+border-radius:8px;font-weight:700;cursor:pointer;margin:10px 0 20px
+}
+.how-rewards-btn:hover{opacity:.85}
+
+.referral-code{
+font-size:23px!important;
+letter-spacing:1px;
+word-break:break-word
+}
+.referral-link-input{
+width:100%;padding:12px;background:#151515;color:white;
+border:1px solid #444;border-radius:7px;font:inherit
+}
+.referral-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+.rewards-guide-overlay{
+display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+z-index:99999;padding:20px;overflow-y:auto
+}
+.rewards-guide-box{
+background:#171717;color:#fff;max-width:650px;margin:30px auto;
+padding:25px;border:1px solid #d4af37;border-radius:15px;position:relative
+}
+.rewards-guide-box h2{color:#fff;margin-top:5px}
+.rewards-guide-box h3{color:#d4af37;margin-top:25px}
+.rewards-guide-box .gold{color:#d4af37}
+.rewards-guide-intro{color:#ccc;line-height:1.6}
+.rewards-guide-close{
+position:absolute;top:10px;right:15px;background:transparent;
+border:none;color:#d4af37;font-size:30px;cursor:pointer
+}
+.guide-item{
+display:flex;justify-content:space-between;align-items:center;
+gap:12px;padding:12px 0;border-bottom:1px solid #333;font-size:14px
+}
+.guide-item span{color:#eee}
+.guide-item strong{color:#d4af37;white-space:nowrap}
+.guide-note{
+margin-top:25px;padding:15px;background:#29230f;
+border-left:3px solid #d4af37;border-radius:6px;line-height:1.6
+}
 
 @media(max-width:600px){
 header{padding:17px}
@@ -66,12 +127,27 @@ header{padding:17px}
 .panel{padding:17px}
 .tab{font-size:13px;padding:10px}
 }
-</style></head><body><header>
+@media(max-width:480px){
+.rewards-guide-box{padding:20px 15px;margin:10px auto}
+.guide-item{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
 <a class="logo" href="index.html">PHLEXI~NEWS</a>
 <a href="index.html">← Back to Home</a>
-</header><main class="container"><section class="welcome">
+</header>
+
+<main class="container">
+
+<section class="welcome">
 <h1>Reader <span class="gold">Dashboard.</span></h1>
-<p class="muted">Manage your reading activities, rewards and account.</p><div class="profile-row">
+<p class="muted">Manage your reading activities, rewards and account.</p>
+
+<div class="profile-row">
 <img id="avatar" class="avatar" src="" alt="Profile picture">
 <div>
 <strong id="readerName">Loading profile...</strong>
@@ -79,60 +155,258 @@ header{padding:17px}
 <a class="edit" href="profile.html">Edit My Profile →</a>
 </div>
 </div>
-</section><div class="tabs">
+</section>
+
+<div class="tabs">
 <button class="tab active" data-panel="saved">Saved Articles</button>
 <button class="tab" data-panel="liked">Liked Articles</button>
 <button class="tab" data-panel="comments">My Comments</button>
 <button class="tab" data-panel="rewards">My Rewards</button>
+<button class="tab" data-panel="referrals">Referral Rewards</button>
 <button class="tab" data-panel="leaderboard">Leaderboard</button>
 <button class="tab" data-panel="notifications">Notifications</button>
-</div><section class="panel"><div id="saved" class="content">
+<a class="tab tab-link" href="chat.html">💬 Messages</a>
+</div>
+
+<section class="panel">
+
+<div id="saved" class="content">
 <h2>Saved Articles</h2>
 <div id="savedList" class="muted">Loading saved articles...</div>
-</div><div id="liked" class="content" hidden>
+</div>
+
+<div id="liked" class="content" hidden>
 <h2>Liked Articles</h2>
 <div id="likedList" class="muted">Loading liked articles...</div>
-</div><div id="comments" class="content" hidden>
+</div>
+
+<div id="comments" class="content" hidden>
 <h2>My Comments</h2>
 <div id="commentList" class="muted">Loading comments...</div>
-</div><div id="rewards" class="content" hidden>
-<h2>My <span class="gold">Rewards</span></h2><div class="reward-grid">
+</div>
+
+<!-- REWARDS SECTION -->
+<div id="rewards" class="content" hidden>
+
+<h2>My <span class="gold">Rewards</span></h2>
+
+<button class="how-rewards-btn" onclick="openRewardsGuide()">
+How Rewards Work
+</button>
+
+<div class="reward-grid">
+
 <div class="reward-card">
 <small>Total Points</small>
 <div class="reward-number" id="totalPoints">0</div>
 <small>Your accumulated points</small>
-</div><div class="reward-card">
+</div>
+
+<div class="reward-card">
 <small>Current Rank</small>
 <div class="reward-number" id="currentRank">Bronze</div>
 <small>Your reader status</small>
-</div><div class="reward-card">
+</div>
+
+<div class="reward-card">
 <small>Achievements</small>
 <div class="reward-number" id="achievementCount">0</div>
 <small>Badges unlocked</small>
 </div>
-</div><div class="reward-card">
+
+</div>
+
+<div class="reward-card">
 <h3>🎁 Daily Login Reward</h3>
 <p class="muted">Claim your daily reward and earn 5 points.</p>
 <button class="gold-button" id="claimDaily">Claim 5 Points</button>
 <div class="reward-message" id="dailyMessage"></div>
-</div><h3 style="margin-top:30px">🏆 My Achievement Badges</h3>
+</div>
+
+<h3 style="margin-top:30px">💳 My Wallet</h3>
+
+<div class="wallet-card">
+<p class="muted">Your points can be converted into cash when you meet the withdrawal requirements.</p>
+
+<div class="reward-grid">
+<div>
+<small class="muted">Available points</small>
+<div class="reward-number" id="walletPoints">0</div>
+</div>
+<div>
+<small class="muted">Cash value</small>
+<div class="reward-number" id="walletValue">₦0</div>
+</div>
+</div>
+
+<p class="muted">1,000 points = ₦100. Minimum withdrawal: 5,000 points (₦500). Maximum weekly withdrawal: 10,000 points (₦1,000).</p>
+<p class="muted">Withdrawal requests are available Friday 9 PM to Saturday 12 AM (WAT).</p>
+</div>
+
+<div class="wallet-card">
+<h3>🏦 My Bank Account</h3>
+<p class="muted">Add the Nigerian bank account where you want to receive your payment.</p>
+
+<form id="bankForm">
+
+<div class="form-group">
+<label for="bankName">Bank name</label>
+<input id="bankName" type="text" maxlength="100" required placeholder="e.g. Access Bank">
+</div>
+
+<div class="form-group">
+<label for="accountName">Account name</label>
+<input id="accountName" type="text" maxlength="150" required placeholder="Name on your bank account">
+</div>
+
+<div class="form-group">
+<label for="accountNumber">10-digit account number</label>
+<input id="accountNumber" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required placeholder="0123456789">
+</div>
+
+<div class="form-group">
+<label for="bankCode">Bank code (if known)</label>
+<input id="bankCode" type="text" maxlength="20" placeholder="Optional">
+</div>
+
+<button class="gold-button" id="saveBankBtn" type="submit">Save Bank Account</button>
+<div class="wallet-message" id="bankMessage" hidden></div>
+
+</form>
+</div>
+
+<div class="wallet-card">
+<h3>💸 Request a Withdrawal</h3>
+<p class="muted">Choose how many points you want to withdraw. Requests must meet the minimum and maximum limits.</p>
+
+<div class="form-group">
+<label for="withdrawPoints">Points to withdraw</label>
+<input id="withdrawPoints" type="number" min="5000" max="10000" step="1" placeholder="e.g. 5000">
+</div>
+
+<p class="muted" id="withdrawEstimate">Estimated amount: ₦0</p>
+<button class="gold-button" id="requestWithdrawal" type="button">Submit Withdrawal Request</button>
+<div class="wallet-message" id="withdrawMessage" hidden></div>
+</div>
+
+<div class="wallet-card">
+<h3>📋 My Withdrawal History</h3>
+<div id="withdrawalHistory" class="muted">Loading withdrawal history...</div>
+</div>
+
+<h3 style="margin-top:30px">🏆 My Achievement Badges</h3>
 <div class="badge-grid" id="achievementList">
 <p class="muted">Loading achievements...</p>
-</div><h3 style="margin-top:30px">📊 Recent Points History</h3>
+</div>
+
+<h3 style="margin-top:30px">📊 Recent Points History</h3>
 <div id="pointsHistory" class="points-history">
 <p class="muted">Loading points history...</p>
 </div>
-</div><div id="leaderboard" class="content" hidden>
+
+</div>
+
+<!-- REFERRAL REWARDS SECTION -->
+<div id="referrals" class="content" hidden>
+
+<h2>🎁 <span class="gold">Referral Rewards</span></h2>
+
+<p class="muted">
+Invite friends to Phlexi~News and earn points together.
+</p>
+
+<div class="reward-grid">
+
+<div class="reward-card">
+<small>Your Referral Code</small>
+<div class="reward-number referral-code" id="myReferralCode">Loading...</div>
+<button class="gold-button" id="copyReferralCode" type="button">Copy Code</button>
+</div>
+
+<div class="reward-card">
+<small>Successful Referrals</small>
+<div class="reward-number" id="successfulReferrals">0</div>
+</div>
+
+<div class="reward-card">
+<small>Pending Referrals</small>
+<div class="reward-number" id="pendingReferrals">0</div>
+</div>
+
+<div class="reward-card">
+<small>Referral Points Earned</small>
+<div class="reward-number" id="referralPoints">0</div>
+</div>
+
+</div>
+
+<div class="wallet-card">
+<h3>🔗 Your Referral Link</h3>
+
+<input
+id="myReferralLink"
+class="referral-link-input"
+type="text"
+readonly
+placeholder="Your referral link will appear here"
+>
+
+<div class="referral-actions">
+<button class="gold-button" id="copyReferralLink" type="button">
+Copy Referral Link
+</button>
+
+<button class="gold-button" id="shareReferralLink" type="button">
+Share with Friends
+</button>
+</div>
+
+<p class="muted">
+Your friend gets 25 points after signing up through your link.
+You receive 50 points after a successful referral.
+</p>
+
+<div id="referralMessage" class="reward-message"></div>
+</div>
+
+<h3>👥 People You Invited</h3>
+
+<div id="myReferralList" class="muted">
+Loading referrals...
+</div>
+
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="content" hidden>
 <h2>🏆 Reader <span class="gold">Leaderboard</span></h2>
 <p class="muted">See how you rank among Phlexi~News readers.</p>
 <div id="leaderboardList">Loading leaderboard...</div>
-</div><div id="notifications" class="content" hidden>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notifications" class="content" hidden>
 <h2>🔔 My <span class="gold">Notifications</span></h2>
 <div id="notificationList">Loading notifications...</div>
-</div></section><div style="margin-top:25px">
+</div>
+
+</section>
+
+<div style="margin-top:25px">
 <button class="logout" id="logoutBtn">Log Out</button>
-</div></main><footer>© Phlexi~News. Inform · Inspire · Connect.</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script>
+</div>
+
+</main>
+
+<footer>© Phlexi~News. Inform · Inspire · Connect.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+
+<script>
 (() => {
+
 const db = window.phlexiSupabase;
 
 if (!db) {
@@ -143,6 +417,8 @@ return;
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let currentBankAccount = null;
+let currentPoints = 0;
 
 function escapeHTML(value) {
 return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -154,13 +430,28 @@ return String(value ?? "").replace(/[&<>"']/g, char => ({
 })[char]);
 }
 
+function showMessage(id, message) {
+const element = $(id);
+element.hidden = false;
+element.textContent = message;
+}
+
+function formatNairaFromPoints(points) {
+return "₦" + (Number(points || 0) / 10).toLocaleString("en-NG", {
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+}
+
 function showItems(container, rows, type) {
+
 if (!rows || !rows.length) {
 container.innerHTML = '<p class="muted">Nothing here yet.</p>';
 return;
 }
 
 container.innerHTML = rows.map(row => {
+
 const article = row.articles;
 
 if (type !== "comments" && !article) return "";
@@ -179,13 +470,17 @@ return `
 <a href="article.html?id=${encodeURIComponent(article.id)}">${escapeHTML(article.title)}</a>
 <p>${escapeHTML(article.category || "")}</p>
 </div>`;
+
 }).join("") || '<p class="muted">Nothing here yet.</p>';
+
 }
 
 async function loadArticles() {
+
 const user = currentUser;
 
 const [saved, liked, comments] = await Promise.all([
+
 db.from("saved_articles")
 .select("article_id,articles(id,title,category)")
 .eq("user_id",user.id),
@@ -198,6 +493,7 @@ db.from("comments")
 .select("content,created_at,articles(title)")
 .eq("user_id",user.id)
 .order("created_at",{ascending:false})
+
 ]);
 
 if(saved.error) $("savedList").textContent = "Could not load saved articles.";
@@ -208,10 +504,13 @@ else showItems($("likedList"),liked.data,"liked");
 
 if(comments.error) $("commentList").textContent = "Could not load comments.";
 else showItems($("commentList"),comments.data,"comments");
+
 }
 
 async function loadRewards() {
+
 const [points, achievements, history] = await Promise.all([
+
 db.from("reader_points")
 .select("total_points,current_rank")
 .eq("reader_id",currentUser.id)
@@ -227,23 +526,39 @@ db.from("point_transactions")
 .eq("reader_id",currentUser.id)
 .order("created_at",{ascending:false})
 .limit(10)
+
 ]);
 
 if(points.error) {
+
 $("totalPoints").textContent = "Unavailable";
 $("currentRank").textContent = "Unavailable";
+$("walletPoints").textContent = "Unavailable";
+$("walletValue").textContent = "Unavailable";
+
 } else {
-$("totalPoints").textContent = points.data?.total_points ?? 0;
+
+currentPoints = Number(points.data?.total_points || 0);
+
+$("totalPoints").textContent = currentPoints.toLocaleString();
+$("walletPoints").textContent = currentPoints.toLocaleString();
+$("walletValue").textContent = formatNairaFromPoints(currentPoints);
 $("currentRank").textContent = points.data?.current_rank || "Bronze";
+
 }
 
 if(achievements.error) {
+
 $("achievementList").innerHTML = '<p class="muted">Could not load badges.</p>';
+
 } else {
+
 const rows = achievements.data || [];
+
 $("achievementCount").textContent = rows.length;
 
 $("achievementList").innerHTML = rows.length
+
 ? rows.map(row => `
 <div class="badge">
 <div class="badge-icon">${escapeHTML(row.achievements?.icon || "🏆")}</div>
@@ -251,57 +566,288 @@ $("achievementList").innerHTML = rows.length
 <small>${escapeHTML(row.achievements?.description || "")}</small>
 </div>
 `).join("")
+
 : '<p class="muted">No achievements unlocked yet. Keep participating!</p>';
+
 }
 
 if(history.error) {
+
 $("pointsHistory").innerHTML = '<p class="muted">Could not load points history.</p>';
+
 } else {
+
 const rows = history.data || [];
 
 $("pointsHistory").innerHTML = rows.length
+
 ? rows.map(row => `
 <div class="item">
-<strong>+${escapeHTML(row.points)} points</strong>
+<strong>${Number(row.points) > 0 ? "+" : ""}${escapeHTML(row.points)} points</strong>
 <p>${escapeHTML(row.activity)}</p>
 <small class="muted">${new Date(row.created_at).toLocaleString()}</small>
 </div>
 `).join("")
+
 : '<p class="muted">No points earned yet.</p>';
-}
+
 }
 
-async function loadLeaderboard() {
-const {data,error} = await db.rpc("get_reader_leaderboard");
+}
+
+async function loadBankAccount() {
+
+const {data,error} = await db
+.from("reader_bank_accounts")
+.select("id,bank_name,bank_code,account_name,account_number")
+.eq("reader_id",currentUser.id)
+.maybeSingle();
 
 if(error) {
-$("leaderboardList").innerHTML =
-'<p class="muted">Could not load leaderboard. Please check the leaderboard database function.</p>';
+showMessage("bankMessage","Could not load your bank account: " + error.message);
 return;
+}
+
+currentBankAccount = data || null;
+
+if(currentBankAccount) {
+
+$("bankName").value = currentBankAccount.bank_name || "";
+$("accountName").value = currentBankAccount.account_name || "";
+$("accountNumber").value = currentBankAccount.account_number || "";
+$("bankCode").value = currentBankAccount.bank_code || "";
+$("saveBankBtn").textContent = "Update Bank Account";
+
+}
+
+}
+
+async function saveBankAccount(event) {
+
+event.preventDefault();
+
+const bankName = $("bankName").value.trim();
+const accountName = $("accountName").value.trim();
+const accountNumber = $("accountNumber").value.trim();
+const bankCode = $("bankCode").value.trim();
+
+if(!bankName || !accountName || !/^[0-9]{10}$/.test(accountNumber)) {
+
+showMessage("bankMessage","Enter a bank name, account name and valid 10-digit account number.");
+return;
+
+}
+
+const button = $("saveBankBtn");
+
+button.disabled = true;
+button.textContent = "Saving...";
+
+const values = {
+reader_id:currentUser.id,
+bank_name:bankName,
+account_name:accountName,
+account_number:accountNumber,
+bank_code:bankCode || null,
+updated_at:new Date().toISOString()
+};
+
+const {data,error} = await db
+.from("reader_bank_accounts")
+.upsert(values,{onConflict:"reader_id"})
+.select("id,bank_name,bank_code,account_name,account_number")
+.single();
+
+button.disabled = false;
+
+if(error) {
+
+button.textContent = currentBankAccount ? "Update Bank Account" : "Save Bank Account";
+
+showMessage("bankMessage","Could not save bank account: " + error.message);
+return;
+
+}
+
+currentBankAccount = data;
+
+button.textContent = "Update Bank Account";
+
+showMessage("bankMessage","Bank account saved successfully.");
+
+}
+
+async function loadWithdrawalHistory() {
+
+const {data,error} = await db
+.from("reader_withdrawals")
+.select("id,points_requested,amount_kobo,status,requested_at,admin_note,payment_reference,processed_at,paid_at")
+.eq("reader_id",currentUser.id)
+.order("requested_at",{ascending:false});
+
+if(error) {
+
+$("withdrawalHistory").textContent = "Could not load withdrawal history: " + error.message;
+return;
+
 }
 
 if(!data || !data.length) {
+
+$("withdrawalHistory").innerHTML = '<p class="muted">You have not submitted any withdrawal requests yet.</p>';
+return;
+
+}
+
+$("withdrawalHistory").innerHTML = data.map(row => `
+
+<div class="withdrawal-row">
+
+<strong>${Number(row.points_requested).toLocaleString()} points</strong>
+
+<strong style="float:right;color:#d9ad50">
+₦${(Number(row.amount_kobo || 0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
+</strong>
+
+<p>
+<span class="status ${escapeHTML(row.status)}">${escapeHTML(row.status)}</span>
+</p>
+
+<small class="muted">
+Requested: ${new Date(row.requested_at).toLocaleString()}
+</small>
+
+${row.admin_note ? `<p class="muted">Admin note: ${escapeHTML(row.admin_note)}</p>` : ""}
+
+${row.payment_reference ? `<p class="muted">Payment reference: ${escapeHTML(row.payment_reference)}</p>` : ""}
+
+${row.paid_at ? `<small class="muted">Paid: ${new Date(row.paid_at).toLocaleString()}</small>` : ""}
+
+</div>
+
+`).join("");
+
+}
+
+function updateWithdrawalEstimate() {
+
+const points = Number($("withdrawPoints").value || 0);
+
+$("withdrawEstimate").textContent = "Estimated amount: " + formatNairaFromPoints(points);
+
+}
+
+async function requestWithdrawal() {
+
+const button = $("requestWithdrawal");
+const points = Number($("withdrawPoints").value);
+
+$("withdrawMessage").hidden = true;
+
+if(!currentBankAccount) {
+
+showMessage("withdrawMessage","Please save your bank account details first.");
+return;
+
+}
+
+if(!Number.isInteger(points) || points < 5000 || points > 10000) {
+
+showMessage("withdrawMessage","Enter a withdrawal amount between 5,000 and 10,000 points.");
+return;
+
+}
+
+if(points > currentPoints) {
+
+showMessage("withdrawMessage","You do not have enough available points for this request.");
+return;
+
+}
+
+const confirmed = confirm(
+"Submit a withdrawal request for " + points.toLocaleString() +
+" points (" + formatNairaFromPoints(points) + ")?"
+);
+
+if(!confirmed) return;
+
+button.disabled = true;
+button.textContent = "Submitting...";
+
+const {data,error} = await db.rpc("submit_withdrawal_request",{
+p_bank_account_id:currentBankAccount.id,
+p_points:points
+});
+
+button.disabled = false;
+button.textContent = "Submit Withdrawal Request";
+
+if(error) {
+
+showMessage("withdrawMessage","Request could not be submitted: " + error.message);
+return;
+
+}
+
+showMessage("withdrawMessage",typeof data === "string" ? data : "Your withdrawal request has been submitted.");
+
+$("withdrawPoints").value = "";
+
+updateWithdrawalEstimate();
+
+await loadWithdrawalHistory();
+await loadRewards();
+
+}
+
+async function loadLeaderboard() {
+
+const {data,error} = await db.rpc("get_reader_leaderboard");
+
+if(error) {
+
+$("leaderboardList").innerHTML =
+'<p class="muted">Could not load leaderboard. Please check the leaderboard database function.</p>';
+
+return;
+
+}
+
+if(!data || !data.length) {
+
 $("leaderboardList").innerHTML =
 '<p class="muted">No readers on the leaderboard yet. Start earning points!</p>';
+
 return;
+
 }
 
 $("leaderboardList").innerHTML = data.map((reader,index) => `
+
 <div class="leader-row">
+
 <div class="leader-position">#${index + 1}</div>
+
 <img class="leader-avatar"
 src="${escapeHTML(reader.avatar_url || "https://placehold.co/100x100/222222/d9ad50?text=P")}"
 alt="">
+
 <div class="leader-info">
 <strong>${escapeHTML(reader.display_name || "Phlexi Reader")}</strong>
 <small>@${escapeHTML(reader.username || "reader")} · ${escapeHTML(reader.current_rank)}</small>
 </div>
+
 <div class="leader-points">${escapeHTML(reader.total_points)} pts</div>
+
 </div>
+
 `).join("");
+
 }
 
 async function loadNotifications() {
+
 const {data,error} = await db
 .from("reader_notifications")
 .select("id,title,message,notification_type,is_read,created_at")
@@ -310,44 +856,65 @@ const {data,error} = await db
 .limit(50);
 
 if(error) {
+
 $("notificationList").innerHTML =
 '<p class="muted">Could not load notifications.</p>';
+
 return;
+
 }
 
 if(!data || !data.length) {
+
 $("notificationList").innerHTML =
 '<p class="muted">You have no notifications yet.</p>';
+
 return;
+
 }
 
 $("notificationList").innerHTML = data.map(note => `
+
 <div class="notification ${note.is_read ? "" : "unread"}">
+
 <strong>${escapeHTML(note.title)}</strong>
+
 <p>${escapeHTML(note.message)}</p>
+
 <small>${new Date(note.created_at).toLocaleString()}</small>
+
 ${note.is_read ? "" : `
-<br><button onclick="window.phlexiMarkNotificationRead(${Number(note.id)})">
+<br>
+<button onclick="window.phlexiMarkNotificationRead(${Number(note.id)})">
 Mark as read
-</button>`}
+</button>
+`}
+
 </div>
+
 `).join("");
+
 }
 
 window.phlexiMarkNotificationRead = async function(id) {
+
 const {data,error} = await db.rpc("mark_notification_read",{
 p_notification_id:id
 });
 
 if(error || !data) {
+
 alert("Could not mark notification as read.");
 return;
+
 }
 
 loadNotifications();
+
 };
 
 async function claimDailyReward() {
+
 const button = $("claimDaily");
 const message = $("dailyMessage");
 
@@ -357,10 +924,13 @@ button.textContent = "Processing...";
 const {data,error} = await db.rpc("claim_daily_login_reward");
 
 if(error) {
+
 message.textContent = error.message;
 button.disabled = false;
 button.textContent = "Claim 5 Points";
+
 return;
+
 }
 
 message.textContent = data;
@@ -374,12 +944,236 @@ button.textContent = data.includes("Congratulations")
 
 }
 
+/* REFERRAL REWARDS */
+
+async function loadReferralRewards() {
+
+const codeElement = $("myReferralCode");
+const linkElement = $("myReferralLink");
+
+codeElement.textContent = "Loading...";
+
+const {data:profile,error:profileError} = await db
+.from("profiles")
+.select("referral_code")
+.eq("id",currentUser.id)
+.maybeSingle();
+
+if(profileError || !profile?.referral_code) {
+
+codeElement.textContent = "Unavailable";
+
+$("myReferralList").textContent =
+"Could not load your referral code. Please try again later.";
+
+return;
+
+}
+
+const code = profile.referral_code;
+
+const dashboardPath = window.location.pathname;
+const directory = dashboardPath.substring(
+0,
+dashboardPath.lastIndexOf("/") + 1
+);
+
+const referralLink =
+window.location.origin +
+directory +
+"auth.html?ref=" +
+encodeURIComponent(code);
+
+codeElement.textContent = code;
+linkElement.value = referralLink;
+
+const {data:referrals,error} = await db
+.from("reader_referrals")
+.select("referred_id,reward_status,created_at,completed_at")
+.eq("inviter_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+if(error) {
+
+$("myReferralList").textContent =
+"Could not load referrals: " + error.message;
+
+return;
+
+}
+
+const rows = referrals || [];
+
+const completed = rows.filter(
+row => row.reward_status === "completed"
+);
+
+const pending = rows.filter(
+row => row.reward_status === "pending"
+);
+
+$("successfulReferrals").textContent = completed.length;
+
+$("pendingReferrals").textContent = pending.length;
+
+$("referralPoints").textContent =
+(completed.length * 50).toLocaleString();
+
+$("myReferralList").innerHTML = rows.length
+
+? rows.map((row,index) => `
+
+<div class="item">
+
+<strong>Referral #${index + 1}</strong>
+
+<p>
+Status:
+<span class="gold">${escapeHTML(row.reward_status)}</span>
+</p>
+
+<small class="muted">
+Joined: ${new Date(row.created_at).toLocaleDateString()}
+</small>
+
+</div>
+
+`).join("")
+
+: '<p class="muted">You have not invited anyone yet. Share your referral link to get started!</p>';
+
+}
+
+async function copyReferralText(text) {
+
+if(!text) return false;
+
+try {
+
+if(navigator.clipboard && window.isSecureContext) {
+
+await navigator.clipboard.writeText(text);
+
+} else {
+
+const temporary = document.createElement("textarea");
+
+temporary.value = text;
+temporary.style.position = "fixed";
+temporary.style.opacity = "0";
+
+document.body.appendChild(temporary);
+
+temporary.select();
+
+const copied = document.execCommand("copy");
+
+temporary.remove();
+
+if(!copied) throw new Error("Copy failed");
+
+}
+
+return true;
+
+} catch(error) {
+
+return false;
+
+}
+
+}
+
+$("copyReferralCode").addEventListener("click",async () => {
+
+const code = $("myReferralCode").textContent;
+
+if(!code || code === "Loading..." || code === "Unavailable") {
+
+$("referralMessage").textContent = "Your referral code is not available yet.";
+return;
+
+}
+
+const copied = await copyReferralText(code);
+
+$("referralMessage").textContent = copied
+? "Referral code copied successfully!"
+: "Could not copy automatically. Please copy the code manually.";
+
+});
+
+$("copyReferralLink").addEventListener("click",async () => {
+
+const link = $("myReferralLink").value;
+
+if(!link) {
+
+$("referralMessage").textContent = "Your referral link is not available yet.";
+return;
+
+}
+
+const copied = await copyReferralText(link);
+
+$("referralMessage").textContent = copied
+? "Referral link copied successfully!"
+: "Could not copy automatically. Please copy the link manually.";
+
+});
+
+$("shareReferralLink").addEventListener("click",async () => {
+
+const link = $("myReferralLink").value;
+
+if(!link) {
+
+$("referralMessage").textContent = "Your referral link is not available yet.";
+return;
+
+}
+
+if(navigator.share) {
+
+try {
+
+await navigator.share({
+title:"Join Phlexi~News",
+text:"Join Phlexi~News using my referral link and earn 25 points!",
+url:link
+});
+
+} catch(error) {
+
+if(error.name !== "AbortError") {
+$("referralMessage").textContent = "Sharing failed.";
+}
+
+}
+
+} else {
+
+const copied = await copyReferralText(link);
+
+$("referralMessage").textContent = copied
+? "Referral link copied. You can now share it with your friends!"
+: "Could not copy the referral link.";
+
+}
+
+});
+
+/* DASHBOARD INITIALIZATION */
+
 async function loadDashboard() {
+
 const {data:{user},error:authError} = await db.auth.getUser();
 
 if(authError || !user) {
+
 location.href = "auth.html";
 return;
+
 }
 
 currentUser = user;
@@ -391,41 +1185,218 @@ const {data:profile} = await db
 .maybeSingle();
 
 $("readerName").textContent = profile?.display_name || user.email;
-$("readerUsername").textContent = profile?.username ? "@" + profile.username : "";
+
+$("readerUsername").textContent =
+profile?.username ? "@" + profile.username : "";
 
 $("avatar").src = profile?.avatar_url ||
 "https://placehold.co/100x100/222222/d9ad50?text=P";
 
 await Promise.all([
+
 loadArticles(),
 loadRewards(),
 loadLeaderboard(),
-loadNotifications()
+loadNotifications(),
+loadBankAccount(),
+loadWithdrawalHistory(),
+loadReferralRewards()
+
 ]);
+
 }
 
-document.querySelectorAll(".tab").forEach(button => {
+/* TAB SWITCHING */
+
+document.querySelectorAll("button.tab").forEach(button => {
+
 button.addEventListener("click",() => {
-document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+
+document.querySelectorAll(".tab").forEach(tab =>
+tab.classList.remove("active")
+);
+
 button.classList.add("active");
 
-document.querySelectorAll(".content").forEach(panel => panel.hidden = true);
+document.querySelectorAll(".content").forEach(panel =>
+panel.hidden = true
+);
+
 $(button.dataset.panel).hidden = false;
+
 });
+
 });
+
+/* EXISTING BUTTON EVENTS */
 
 $("claimDaily").addEventListener("click",claimDailyReward);
 
+$("bankForm").addEventListener("submit",saveBankAccount);
+
+$("requestWithdrawal").addEventListener("click",requestWithdrawal);
+
+$("withdrawPoints").addEventListener("input",updateWithdrawalEstimate);
+
 $("logoutBtn").addEventListener("click",async () => {
+
 await db.auth.signOut();
+
 location.href = "index.html";
+
 });
 
 loadDashboard();
 
 })();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase.js"></script>
-<script src="maintenance.js"></script></body>
+</script>
+
+<script src="maintenance.js"></script>
+
+<!-- HOW REWARDS WORK MODAL -->
+
+<div id="rewardsGuideModal" class="rewards-guide-overlay" onclick="closeRewardsGuide(event)">
+
+<div class="rewards-guide-box">
+
+<button class="rewards-guide-close" onclick="closeRewardsGuide()">&times;</button>
+
+<h2>How <span class="gold">Rewards</span> Work</h2>
+
+<p class="rewards-guide-intro">
+Read, engage and earn points. The more active you are,
+the more rewards you can unlock!
+</p>
+
+<h3>⭐ How to Earn Points</h3>
+
+<div class="guide-item">
+<span>📖 Read an article</span>
+<strong>+1 point</strong>
+</div>
+
+<div class="guide-item">
+<span>❤️ Like an article</span>
+<strong>+2 points</strong>
+</div>
+
+<div class="guide-item">
+<span>💬 Post a comment</span>
+<strong>+3 points</strong>
+</div>
+
+<div class="guide-item">
+<span>📅 Daily login</span>
+<strong>+5 points</strong>
+</div>
+
+<h3>🏆 Reader Ranks</h3>
+
+<p>Reach these point milestones to unlock ranks and one-time bonuses.</p>
+
+<div class="guide-item">
+<span>🥉 Bronze — 0–499 points</span>
+<strong>+20 points</strong>
+</div>
+
+<div class="guide-item">
+<span>🥈 Silver — 500–999 points</span>
+<strong>+50 points</strong>
+</div>
+
+<div class="guide-item">
+<span>🥇 Gold — 1,000–1,999 points</span>
+<strong>+75 points</strong>
+</div>
+
+<div class="guide-item">
+<span>💎 Platinum — 2,000+ points</span>
+<strong>+100 points</strong>
+</div>
+
+<h3>🎖️ Achievements & Bonuses</h3>
+
+<div class="guide-item">
+<span>🌟 First Steps — Earn 10 points</span>
+<strong>+20 points</strong>
+</div>
+
+<div class="guide-item">
+<span>📚 Bookworm — Read 500 articles</span>
+<strong>+30 points</strong>
+</div>
+
+<div class="guide-item">
+<span>💬 Conversation Starter — Post 100 comments</span>
+<strong>+40 points</strong>
+</div>
+
+<div class="guide-item">
+<span>🔥 Loyal Reader — Log in on 30 different days</span>
+<strong>+60 points</strong>
+</div>
+
+<div class="guide-item">
+<span>🏅 Super Reader — Read 1,000 articles</span>
+<strong>+80 points</strong>
+</div>
+
+<div class="guide-item">
+<span>👑 Phlexi Champion — Reach 1,000 points</span>
+<strong>+50 points</strong>
+</div>
+
+<div class="guide-item">
+<span>🏆 Phlexi Big-Time Champion — Reach 5,000 points</span>
+<strong>+100 points</strong>
+</div>
+
+<h3>💰 Converting Points to Cash</h3>
+
+<p>
+1,000 points = ₦100.
+You need at least 5,000 points (₦500) to request a withdrawal.
+</p>
+
+<div class="guide-note">
+<strong>Remember:</strong> Rank and achievement bonuses are
+one-time rewards. Keep reading and engaging to earn more!
+</div>
+
+</div>
+</div>
+
+<script>
+function openRewardsGuide() {
+
+document.getElementById("rewardsGuideModal").style.display = "block";
+
+document.body.style.overflow = "hidden";
+
+}
+
+function closeRewardsGuide(event) {
+
+const modal = document.getElementById("rewardsGuideModal");
+
+if (!event || event.target === modal) {
+
+modal.style.display = "none";
+
+document.body.style.overflow = "";
+
+}
+
+}
+
+document.addEventListener("keydown",function(event) {
+
+if(event.key === "Escape") {
+closeRewardsGuide();
+}
+
+});
+</script>
+
+</body>
 </html>

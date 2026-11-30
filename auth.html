@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Join Phlexi~News</title>
-
-  <style>
+  <title>Join Phlexi~News</title>  <style>
     * {
       box-sizing: border-box;
     }
@@ -141,95 +138,112 @@
     .hidden {
       display: none;
     }
-  </style>
-</head>
 
-<body>
+    .referral-note {
+      color: #d5ad50;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+  </style></head><body>  <main class="box"><div class="brand">Phlexi~News</div>
 
-  <main class="box">
+<p class="subtitle">
+  Join the conversation. Stay informed.
+</p>
 
-    <div class="brand">Phlexi~News</div>
+<div class="tabs">
+  <button type="button" id="loginTab" class="active">
+    Login
+  </button>
 
-    <p class="subtitle">
-      Join the conversation. Stay informed.
+  <button type="button" id="signupTab">
+    Create Account
+  </button>
+</div>
+
+<form id="authForm">
+
+  <div id="nameField" class="hidden">
+    <label for="fullName">Full name</label>
+
+    <input
+      id="fullName"
+      type="text"
+      autocomplete="name"
+      placeholder="Your full name"
+    >
+
+    <label for="phoneNumber">Phone number</label>
+
+    <input
+      id="phoneNumber"
+      type="tel"
+      autocomplete="tel"
+      placeholder="e.g. 08012345678"
+    >
+
+    <label for="referralCode">Referral code (optional)</label>
+
+    <input
+      id="referralCode"
+      type="text"
+      placeholder="Enter referral code"
+      autocomplete="off"
+    >
+
+    <p class="referral-note">
+      Have a referral code? Enter it here.
     </p>
+  </div>
 
-    <div class="tabs">
-      <button type="button" id="loginTab" class="active">
-        Login
-      </button>
+  <label for="email">Email address</label>
 
-      <button type="button" id="signupTab">
-        Create Account
-      </button>
-    </div>
+  <input
+    id="email"
+    type="email"
+    required
+    autocomplete="email"
+    placeholder="you@example.com"
+  >
 
-    <form id="authForm">
+  <label for="password">Password</label>
 
-      <div id="nameField" class="hidden">
-        <label for="fullName">Full name</label>
+  <input
+    id="password"
+    type="password"
+    required
+    autocomplete="current-password"
+    placeholder="Enter your password"
+  >
 
-        <input
-          id="fullName"
-          type="text"
-          autocomplete="name"
-          placeholder="Your full name"
-        >
-      </div>
+  <div id="passwordRules" class="password-rules">
+    <p id="ruleLength">○ At least 8 characters</p>
+    <p id="ruleUpper">○ One uppercase letter (A-Z)</p>
+    <p id="ruleLower">○ One lowercase letter (a-z)</p>
+    <p id="ruleNumber">○ One number (0-9)</p>
+    <p id="ruleSymbol">○ One special symbol (@, #, $, !)</p>
+  </div>
 
-      <label for="email">Email address</label>
+  <button class="submit" id="submitBtn" type="submit">
+    Login
+  </button>
 
-      <input
-        id="email"
-        type="email"
-        required
-        autocomplete="email"
-        placeholder="you@example.com"
-      >
+</form>
 
-      <label for="password">Password</label>
+<p id="note" role="status"></p>
 
-      <input
-        id="password"
-        type="password"
-        required
-        autocomplete="current-password"
-        placeholder="Enter your password"
-      >
+<a class="back" href="index.html">
+  ← Back to Phlexi~News
+</a>
 
-      <div id="passwordRules" class="password-rules">
-        <p id="ruleLength">○ At least 8 characters</p>
-        <p id="ruleUpper">○ One uppercase letter (A-Z)</p>
-        <p id="ruleLower">○ One lowercase letter (a-z)</p>
-        <p id="ruleNumber">○ One number (0-9)</p>
-        <p id="ruleSymbol">○ One special symbol (@, #, $, !)</p>
-      </div>
-
-      <button class="submit" id="submitBtn" type="submit">
-        Login
-      </button>
-
-    </form>
-
-    <p id="note" role="status"></p>
-
-    <a class="back" href="index.html">
-      ← Back to Phlexi~News
-    </a>
-
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="supabase.js"></script>
-
-  <script>
+  </main>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script src="supabase-config.js"></script>  <script src="supabase.js"></script>  <script>
 
     const loginTab = document.getElementById("loginTab");
     const signupTab = document.getElementById("signupTab");
 
     const nameField = document.getElementById("nameField");
     const fullName = document.getElementById("fullName");
+    const phoneNumber = document.getElementById("phoneNumber");
+    const referralCode = document.getElementById("referralCode");
 
     const password = document.getElementById("password");
     const passwordRules = document.getElementById("passwordRules");
@@ -238,6 +252,14 @@
     const note = document.getElementById("note");
 
     let mode = "login";
+
+    // Capture referral code from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const referralFromURL = urlParams.get("ref");
+
+    if (referralFromURL) {
+      referralCode.value = referralFromURL.trim().toUpperCase();
+    }
 
     function setMode(newMode) {
 
@@ -250,6 +272,7 @@
       passwordRules.classList.toggle("show", signingUp);
 
       fullName.required = signingUp;
+      phoneNumber.required = signingUp;
 
       submitBtn.textContent = signingUp
         ? "Create Account"
@@ -280,7 +303,6 @@
       setMode("signup");
     });
 
-
     // Check password requirements
 
     function checkPassword(pass) {
@@ -295,8 +317,7 @@
 
     }
 
-
-    // Update the password requirement display
+    // Update password requirement display
 
     function updatePasswordRules() {
 
@@ -315,7 +336,8 @@
         const element = document.getElementById(id);
 
         element.textContent =
-          (passed ? "✓ " : "○ ") + element.textContent.replace(/^[✓○]\s*/, "");
+          (passed ? "✓ " : "○ ") +
+          element.textContent.replace(/^[✓○]\s*/, "");
 
         element.style.color = passed ? "#d5ad50" : "#bbb";
 
@@ -324,7 +346,6 @@
     }
 
     password.addEventListener("input", updatePasswordRules);
-
 
     // Handle login and registration
 
@@ -337,8 +358,6 @@
         const email = document.getElementById("email").value.trim();
 
         const pass = password.value;
-
-        // Check password only during registration
 
         if (mode === "signup") {
 
@@ -354,6 +373,24 @@
 
             note.textContent =
               "Your password does not meet all the requirements above.";
+
+            note.style.color = "#ff7777";
+
+            return;
+          }
+
+          if (!phoneNumber.value.trim()) {
+
+            note.textContent = "Please enter your phone number.";
+
+            note.style.color = "#ff7777";
+
+            return;
+          }
+
+          if (phoneNumber.value.trim().length < 7) {
+
+            note.textContent = "Please enter a valid phone number.";
 
             note.style.color = "#ff7777";
 
@@ -394,7 +431,10 @@
               options: {
 
                 data: {
-                  full_name: fullName.value.trim()
+                  display_name: fullName.value.trim(),
+                  full_name: fullName.value.trim(),
+                  phone_number: phoneNumber.value.trim(),
+                  referral_code: referralCode.value.trim().toUpperCase()
                 }
 
               }
@@ -406,7 +446,7 @@
             if (data.session) {
 
               note.textContent =
-                "Account created successfully! You are now logged in.";
+                "Account created successfully! Your referral details have been saved.";
 
               note.style.color = "#d5ad50";
 
@@ -465,10 +505,10 @@
 
     );
 
-  </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase.js"></script>
-<script src="maintenance.js"></script>
-</body>
+    // Open signup mode automatically if a referral link was used
+    if (referralFromURL) {
+      setMode("signup");
+    }
+
+  </script>  <script src="maintenance.js"></script></body>
 </html>

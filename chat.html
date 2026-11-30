@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Private Messages | Phlexi~News</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#0d0d0d;
+    --panel:#151515;
+    --panel2:#1c1c1c;
+    --gold:#c5a04b;
+    --gold2:#e0bd69;
+    --text:#f5f5f5;
+    --muted:#999;
+    --border:#292929;
+    --green:#25c47a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    height:100dvh;
+    overflow:hidden;
+}
+
+button,input,textarea { font:inherit; }
+button { cursor:pointer; }
+
+.topbar {
+    height:65px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px;
+    border-bottom:1px solid var(--border);
+    background:#111;
+}
+
+.brand {
+    color:var(--gold2);
+    font-family:'Playfair Display',serif;
+    font-size:21px;
+    font-weight:700;
+}
+
+.top-actions { display:flex; gap:10px; }
+
+.top-actions button,
+.header-button {
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:8px 12px;
+    border-radius:8px;
+}
+
+.chat-layout {
+    display:grid;
+    grid-template-columns:340px 1fr;
+    height:calc(100dvh - 65px);
+    max-width:1500px;
+    margin:auto;
+}
+
+.sidebar {
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+}
+
+.sidebar-heading {
+    padding:20px 17px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.sidebar-heading h2 {
+    margin:0;
+    font-family:'Playfair Display',serif;
+    font-size:23px;
+}
+
+.find-friends-button {
+    margin:0 14px 13px;
+    padding:12px;
+    background:var(--gold);
+    color:#111;
+    border:0;
+    border-radius:9px;
+    font-weight:800;
+}
+
+.find-friends-button:hover,
+.send-button:hover {
+    background:var(--gold2);
+}
+
+.search-box { padding:0 14px 14px; }
+
+.search-box input {
+    width:100%;
+    background:#222;
+    color:white;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    outline:none;
+}
+
+.search-box input:focus,
+.message-input:focus {
+    border-color:var(--gold);
+}
+
+.sidebar-tabs {
+    display:flex;
+    gap:8px;
+    padding:0 14px 12px;
+}
+
+.sidebar-tab {
+    flex:1;
+    padding:9px 5px;
+    background:#222;
+    color:#bbb;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.sidebar-tab.active {
+    background:#493b1c;
+    border-color:var(--gold);
+    color:var(--gold2);
+}
+
+.reader-list {
+    overflow-y:auto;
+    flex:1;
+}
+
+.reader-item {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 15px;
+    border-bottom:1px solid #222;
+    cursor:pointer;
+}
+
+.reader-item:hover,
+.reader-item.active { background:#252117; }
+
+.avatar {
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:#383838;
+    object-fit:cover;
+    display:grid;
+    place-items:center;
+    color:var(--gold2);
+    font-weight:700;
+    flex-shrink:0;
+}
+
+.reader-info { min-width:0; flex:1; }
+
+.reader-name {
+    font-weight:700;
+    font-size:14px;
+}
+
+.reader-username {
+    color:var(--gold2);
+    font-size:12px;
+    margin-top:3px;
+}
+
+.reader-preview {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:4px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.reader-meta {
+    text-align:right;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.unread-count {
+    display:inline-grid;
+    place-items:center;
+    background:var(--gold);
+    color:#111;
+    font-weight:800;
+    border-radius:20px;
+    min-width:20px;
+    height:20px;
+    padding:0 5px;
+    margin-top:6px;
+}
+
+.friend-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:8px;
+}
+
+.friend-actions button {
+    background:#282828;
+    color:var(--gold2);
+    border:1px solid #49402b;
+    padding:6px 8px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.friend-actions button:hover { background:#493b1c; }
+
+.chat-area {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    background:radial-gradient(circle at 50% 50%,#191919 0,#101010 75%);
+}
+
+.empty-state {
+    margin:auto;
+    text-align:center;
+    padding:30px;
+    color:var(--muted);
+}
+
+.empty-state .symbol { font-size:50px; margin-bottom:15px; }
+
+.empty-state h2 {
+    color:var(--gold2);
+    font-family:'Playfair Display',serif;
+}
+
+.chat-header {
+    min-height:72px;
+    padding:12px 17px;
+    display:none;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid var(--border);
+    background:#151515;
+}
+
+.chat-header-info { flex:1; min-width:0; }
+.chat-header-name { font-weight:800; }
+
+.chat-status {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:4px;
+}
+
+.online-dot {
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    margin-right:5px;
+}
+
+.messages {
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message-row { display:flex; width:100%; }
+.message-row.mine { justify-content:flex-end; }
+
+.message-bubble {
+    max-width:min(75%,520px);
+    padding:11px 13px;
+    border-radius:14px;
+    background:#252525;
+    border:1px solid #333;
+    overflow-wrap:anywhere;
+}
+
+.message-row.mine .message-bubble {
+    background:#493b1c;
+    border-color:#665126;
+}
+
+.message-text {
+    white-space:pre-wrap;
+    line-height:1.5;
+    font-size:14px;
+}
+
+.message-footer {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:6px;
+    color:#c4c4c4;
+    font-size:10px;
+}
+
+.receipt { color:#c4c4c4; }
+.receipt.read { color:#64baff; }
+
+.delete-message {
+    background:transparent;
+    border:0;
+    color:#e7b5a9;
+    font-size:11px;
+    padding:0;
+}
+
+.typing {
+    min-height:23px;
+    padding:0 20px;
+    color:var(--gold2);
+    font-size:12px;
+}
+
+.composer {
+    display:none;
+    align-items:flex-end;
+    gap:10px;
+    padding:13px;
+    border-top:1px solid var(--border);
+    background:#151515;
+}
+
+.message-input {
+    flex:1;
+    min-height:44px;
+    max-height:130px;
+    resize:none;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#222;
+    color:white;
+    padding:12px;
+    outline:none;
+}
+
+.send-button {
+    border:0;
+    border-radius:11px;
+    background:var(--gold);
+    color:#111;
+    font-weight:800;
+    padding:13px 18px;
+    min-height:44px;
+}
+
+.send-button:disabled { opacity:.5; }
+
+.notice {
+    padding:15px;
+    color:var(--muted);
+    text-align:center;
+    font-size:13px;
+}
+
+.back-button { display:none; }
+
+@media(max-width:700px) {
+    .chat-layout {
+        display:block;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .sidebar {
+        height:100%;
+        border-right:0;
+    }
+
+    .chat-area {
+        display:none;
+        position:absolute;
+        inset:0;
+        height:100%;
+    }
+
+    body.chat-open .sidebar { display:none; }
+    body.chat-open .chat-area { display:flex; }
+
+    .back-button { display:inline-block; }
+    .message-bubble { max-width:85%; }
+    .messages { padding:14px; }
+    .topbar { padding:0 12px; }
+    .top-actions { gap:5px; }
+    .top-actions button { padding:7px; font-size:11px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">Phlexi~News</div>
+
+    <div class="top-actions">
+        <button type="button" onclick="location.href='reader-dashboard.html'">
+            Dashboard
+        </button>
+
+        <button type="button" onclick="location.href='profile.html'">
+            Profile
+        </button>
+    </div>
+</header>
+
+<main class="chat-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-heading">
+            <h2 id="sidebarTitle">Messages</h2>
+            <button type="button" class="header-button" id="refreshButton">↻</button>
+        </div>
+
+        <button type="button" class="find-friends-button" id="findFriendsButton">
+            + Find Friends
+        </button>
+
+        <div class="sidebar-tabs">
+            <button type="button" class="sidebar-tab active" id="messagesTab">
+                Messages
+            </button>
+
+            <button type="button" class="sidebar-tab" id="friendsTab">
+                Find Friends
+            </button>
+        </div>
+
+        <div class="search-box" id="messageSearchBox">
+            <input type="search" id="readerSearch"
+                placeholder="Search conversations..." autocomplete="off">
+        </div>
+
+        <div class="search-box" id="friendsSearchBox" style="display:none">
+            <input type="search" id="friendsSearch"
+                placeholder="Search names or usernames..." autocomplete="off">
+        </div>
+
+        <div class="reader-list" id="readerList">
+            <div class="notice">Loading conversations...</div>
+        </div>
+
+        <div class="reader-list" id="friendsResults" style="display:none"></div>
+
+    </aside>
+
+    <section class="chat-area">
+
+        <div class="empty-state" id="emptyState">
+            <div class="symbol">💬</div>
+            <h2>Private Messages</h2>
+            <p>Select a reader to start a conversation.</p>
+        </div>
+
+        <div class="chat-header" id="chatHeader">
+            <button type="button" class="header-button back-button" id="backButton">
+                ←
+            </button>
+
+            <img class="avatar" id="chatAvatar" alt="" style="display:none">
+
+            <div class="avatar" id="chatInitials"></div>
+
+            <div class="chat-header-info">
+                <div class="chat-header-name" id="chatName"></div>
+                <div class="chat-status" id="chatStatus">Offline</div>
+            </div>
+
+            <button type="button" class="header-button" id="blockButton">
+                Block
+            </button>
+        </div>
+
+        <div class="messages" id="messages"></div>
+        <div class="typing" id="typingIndicator"></div>
+
+        <div class="composer" id="composer">
+            <textarea class="message-input" id="messageInput"
+                rows="1" maxlength="3000"
+                placeholder="Write a message..."></textarea>
+
+            <button type="button" class="send-button" id="sendButton">
+                Send
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let currentUser = null;
+let currentReader = null;
+let currentConversation = null;
+
+let messageChannel = null;
+let presenceChannel = null;
+let myPresenceChannel = null;
+let typingChannel = null;
+
+let typingTimer = null;
+let typingClearTimer = null;
+let refreshTimer = null;
+let friendsSearchTimer = null;
+let presenceRetryTimer = null;
+
+let readers = [];
+
+let blockedByMe = false;
+let blockedMe = false;
+
+let loadingMessages = false;
+let messagesReloadQueued = false;
+
+let activeTab = "messages";
+let pageIsClosing = false;
+let isPageVisible = !document.hidden;
+
+let currentPresenceOnline = false;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+function initials(name) {
+    return String(name || "Reader")
+        .trim()
+        .split(/\s+/)
+        .slice(0,2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+}
+
+function avatarHTML(reader) {
+    if (reader.avatar_url) {
+        return `
+            <img class="avatar"
+                src="${escapeHTML(reader.avatar_url)}"
+                alt="">
+        `;
+    }
+
+    return `
+        <div class="avatar">
+            ${escapeHTML(initials(reader.display_name))}
+        </div>
+    `;
+}
+
+function timeLabel(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleTimeString([], {
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+}
+
+function showNotice(message) {
+    $("readerList").innerHTML =
+        `<div class="notice">${escapeHTML(message)}</div>`;
+}
+
+function showChatNotice(message) {
+    $("messages").innerHTML =
+        `<div class="notice">${escapeHTML(message)}</div>`;
+}
+
+function setChatStatus(message) {
+    $("chatStatus").textContent = message;
+}
+
+function setOnlineStatus() {
+    $("chatStatus").innerHTML =
+        '<span class="online-dot"></span>Online';
+}
+
+async function getProfile(readerId) {
+    const {data,error} = await db
+        .from("public_profiles")
+        .select("id, display_name, username, avatar_url")
+        .eq("id",readerId)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    return data;
+}
+
+/* ---------------------------
+   SIDEBAR TABS
+---------------------------- */
+
+function switchTab(tab) {
+    activeTab = tab;
+
+    $("messagesTab").classList.toggle(
+        "active",tab === "messages"
+    );
+
+    $("friendsTab").classList.toggle(
+        "active",tab === "friends"
+    );
+
+    $("readerList").style.display =
+        tab === "messages" ? "block" : "none";
+
+    $("friendsResults").style.display =
+        tab === "friends" ? "block" : "none";
+
+    $("messageSearchBox").style.display =
+        tab === "messages" ? "block" : "none";
+
+    $("friendsSearchBox").style.display =
+        tab === "friends" ? "block" : "none";
+
+    $("sidebarTitle").textContent =
+        tab === "messages" ? "Messages" : "Find Friends";
+
+    if (tab === "friends") {
+        findFriends($("friendsSearch").value);
+        $("friendsSearch").focus();
+    } else {
+        renderReaders(readers);
+    }
+}
+
+/* ---------------------------
+   FIND FRIENDS
+---------------------------- */
+
+async function findFriends(search = "") {
+    if (!db || !currentUser) return;
+
+    const results = $("friendsResults");
+
+    results.innerHTML =
+        '<div class="notice">Finding readers...</div>';
+
+    try {
+        let query = db
+            .from("public_profiles")
+            .select("id, display_name, username, avatar_url")
+            .neq("id",currentUser.id)
+            .order("display_name",{ascending:true})
+            .limit(100);
+
+        const term = search.trim();
+
+        if (term) {
+            const safeTerm = term
+                .replace(/[,%()]/g,"")
+                .replace(/\s+/g," ");
+
+            if (!safeTerm) {
+                results.innerHTML =
+                    '<div class="notice">Enter a name or username.</div>';
+                return;
+            }
+
+            query = query.or(
+                `username.ilike.%${safeTerm}%,display_name.ilike.%${safeTerm}%`
+            );
+        }
+
+        const {data,error} = await query;
+
+        if (error) throw error;
+
+        if (!data || !data.length) {
+            results.innerHTML =
+                '<div class="notice">No readers found.</div>';
+            return;
+        }
+
+        results.innerHTML = data.map(reader => `
+            <div class="reader-item">
+                ${avatarHTML(reader)}
+
+                <div class="reader-info">
+                    <div class="reader-name">
+                        ${escapeHTML(reader.display_name || "Reader")}
+                    </div>
+
+                    <div class="reader-username">
+                        @${escapeHTML(reader.username || "reader")}
+                    </div>
+
+                    <div class="friend-actions">
+                        <button type="button"
+                            data-view-profile="${escapeHTML(reader.id)}">
+                            View Profile
+                        </button>
+
+                        <button type="button"
+                            data-message-reader="${escapeHTML(reader.id)}">
+                            Message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        results.querySelectorAll("[data-message-reader]")
+            .forEach(button => {
+                button.addEventListener("click",() => {
+                    openConversation(button.dataset.messageReader);
+                });
+            });
+
+        results.querySelectorAll("[data-view-profile]")
+            .forEach(button => {
+                button.addEventListener("click",() => {
+                    location.href =
+                        "profile.html?user=" +
+                        encodeURIComponent(button.dataset.viewProfile);
+                });
+            });
+
+    } catch(error) {
+        results.innerHTML =
+            `<div class="notice">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+/* ---------------------------
+   LOAD CONVERSATIONS
+---------------------------- */
+
+async function loadReaders() {
+    if (!db || !currentUser) return;
+
+    try {
+        const {data:conversations,error} = await db
+            .from("reader_conversations")
+            .select("id, reader_one, reader_two, created_at")
+            .or(
+                `reader_one.eq.${currentUser.id},reader_two.eq.${currentUser.id}`
+            );
+
+        if (error) throw error;
+
+        const list = [];
+
+        for (const conversation of conversations || []) {
+            const otherId =
+                conversation.reader_one === currentUser.id
+                    ? conversation.reader_two
+                    : conversation.reader_one;
+
+            const profile = await getProfile(otherId);
+
+            if (!profile) continue;
+
+            const {data:latest,error:latestError} = await db
+                .from("reader_messages")
+                .select("message, created_at, sender_id")
+                .eq("conversation_id",conversation.id)
+                .order("created_at",{ascending:false})
+                .limit(1)
+                .maybeSingle();
+
+            if (latestError) throw latestError;
+
+            const {count,error:countError} = await db
+                .from("reader_messages")
+                .select("id",{count:"exact",head:true})
+                .eq("conversation_id",conversation.id)
+                .neq("sender_id",currentUser.id)
+                .eq("is_read",false);
+
+            if (countError) throw countError;
+
+            list.push({
+                ...profile,
+                conversation_id:conversation.id,
+                latest,
+                unread:count || 0
+            });
+        }
+
+        readers = list.sort((a,b) =>
+            new Date(b.latest?.created_at || 0) -
+            new Date(a.latest?.created_at || 0)
+        );
+
+        renderReaders(readers);
+
+    } catch(error) {
+        showNotice(error.message || "Could not load conversations.");
+    }
+}
+
+function renderReaders(items) {
+    const list = $("readerList");
+
+    if (!items.length) {
+        showNotice(
+            "No conversations yet. Use Find Friends to discover readers."
+        );
+        return;
+    }
+
+    list.innerHTML = items.map(reader => `
+        <div class="reader-item ${
+            currentReader?.id === reader.id ? "active" : ""
+        }" data-reader-id="${escapeHTML(reader.id)}">
+
+            ${avatarHTML(reader)}
+
+            <div class="reader-info">
+                <div class="reader-name">
+                    ${escapeHTML(reader.display_name || reader.username || "Reader")}
+                </div>
+
+                <div class="reader-preview">
+                    ${escapeHTML(reader.latest?.message || "Start a conversation")}
+                </div>
+            </div>
+
+            <div class="reader-meta">
+                ${timeLabel(reader.latest?.created_at)}
+
+                ${reader.unread ?
+                    `<div class="unread-count">${reader.unread}</div>` : ""}
+            </div>
+        </div>
+    `).join("");
+
+    list.querySelectorAll(".reader-item").forEach(item => {
+        item.addEventListener("click",() =>
+            openConversation(item.dataset.readerId)
+        );
+    });
+}
+
+/* ---------------------------
+   CONVERSATION CREATION
+---------------------------- */
+
+async function createConversation(otherReaderId) {
+    const {data,error} = await db.rpc(
+        "get_or_create_reader_conversation",
+        {p_other_reader_id:otherReaderId}
+    );
+
+    if (error) throw error;
+
+    return data;
+}
+
+async function removeChannel(channel) {
+    if (!channel || !db) return;
+
+    try {
+        await db.removeChannel(channel);
+    } catch(error) {
+        console.error("Channel cleanup error:",error);
+    }
+}
+
+async function cleanupConversationChannels() {
+    clearTimeout(typingTimer);
+    clearTimeout(typingClearTimer);
+
+    await removeChannel(messageChannel);
+    await removeChannel(presenceChannel);
+    await removeChannel(typingChannel);
+
+    messageChannel = null;
+    presenceChannel = null;
+    typingChannel = null;
+
+    currentPresenceOnline = false;
+}
+
+/* ---------------------------
+   OPEN CONVERSATION
+---------------------------- */
+
+async function openConversation(readerId) {
+    try {
+        if (!currentUser || readerId === currentUser.id) {
+            alert("You cannot message yourself.");
+            return;
+        }
+
+        const reader = await getProfile(readerId);
+
+        if (!reader) {
+            alert("Reader not found.");
+            return;
+        }
+
+        const conversationId = await createConversation(readerId);
+
+        await cleanupConversationChannels();
+
+        currentReader = reader;
+        currentConversation = conversationId;
+
+        $("emptyState").style.display = "none";
+        $("chatHeader").style.display = "flex";
+        $("composer").style.display = "flex";
+
+        $("chatAvatar").src = reader.avatar_url || "";
+        $("chatAvatar").style.display =
+            reader.avatar_url ? "block" : "none";
+
+        $("chatInitials").style.display =
+            reader.avatar_url ? "none" : "grid";
+
+        $("chatInitials").textContent =
+            initials(reader.display_name);
+
+        $("chatName").textContent =
+            reader.display_name || reader.username || "Reader";
+
+        $("messages").innerHTML = "";
+        $("typingIndicator").textContent = "";
+
+        document.body.classList.add("chat-open");
+
+        await checkBlockStatus();
+
+        $("blockButton").textContent =
+            blockedByMe ? "Unblock" : "Block";
+
+        $("composer").style.display =
+            blockedByMe || blockedMe ? "none" : "flex";
+
+        if (blockedByMe || blockedMe) {
+            setChatStatus("Messaging unavailable");
+        } else {
+            setChatStatus("Checking status...");
+        }
+
+        await loadMessages();
+
+        if (!blockedByMe && !blockedMe) {
+            await markMessagesDelivered();
+            await markMessagesRead();
+            await setupPresence();
+        }
+
+        await setupConversationRealtime();
+
+        switchTab("messages");
+        await loadReaders();
+
+    } catch(error) {
+        alert(error.message || "Could not open this conversation.");
+    }
+}
+
+/* ---------------------------
+   BLOCK STATUS
+---------------------------- */
+
+async function checkBlockStatus() {
+    const {data,error} = await db
+        .from("reader_blocks")
+        .select("blocker_id, blocked_id")
+        .or(
+            `and(blocker_id.eq.${currentUser.id},blocked_id.eq.${currentReader.id}),and(blocker_id.eq.${currentReader.id},blocked_id.eq.${currentUser.id})`
+        );
+
+    if (error) throw error;
+
+    blockedByMe = (data || []).some(
+        row => row.blocker_id === currentUser.id
+    );
+
+    blockedMe = (data || []).some(
+        row => row.blocker_id === currentReader.id
+    );
+}
+
+/* ---------------------------
+   LOAD MESSAGES
+---------------------------- */
+
+async function loadMessages() {
+    if (!currentConversation) return;
+
+    if (loadingMessages) {
+        messagesReloadQueued = true;
+        return;
+    }
+
+    loadingMessages = true;
+
+    const conversationBeingLoaded = currentConversation;
+
+    try {
+        const {data,error} = await db
+            .from("reader_messages")
+            .select("id, sender_id, message, is_read, delivered_at, created_at")
+            .eq("conversation_id",conversationBeingLoaded)
+            .order("created_at",{ascending:true});
+
+        if (error) throw error;
+
+        if (currentConversation !== conversationBeingLoaded) return;
+
+        $("messages").innerHTML =
+            (data || []).map(messageHTML).join("");
+
+        $("messages").querySelectorAll("[data-delete-id]")
+            .forEach(button => {
+                button.addEventListener("click",() =>
+                    deleteMessage(button.dataset.deleteId)
+                );
+            });
+
+        $("messages").scrollTop = $("messages").scrollHeight;
+
+    } catch(error) {
+        if (currentConversation === conversationBeingLoaded) {
+            showChatNotice(error.message);
+        }
+    } finally {
+        loadingMessages = false;
+
+        if (messagesReloadQueued) {
+            messagesReloadQueued = false;
+
+            if (currentConversation) {
+                loadMessages();
+            }
+        }
+    }
+}
+
+function messageHTML(message) {
+    const mine = message.sender_id === currentUser.id;
+
+    let receipt = "";
+
+    if (mine) {
+        if (message.is_read) {
+            receipt = '<span class="receipt read">✓✓ Read</span>';
+        } else if (message.delivered_at) {
+            receipt = '<span class="receipt">✓✓ Delivered</span>';
+        } else {
+            receipt = '<span class="receipt">✓ Sent</span>';
+        }
+    }
+
+    return `
+        <div class="message-row ${mine ? "mine" : ""}">
+            <div class="message-bubble">
+                <div class="message-text">
+                    ${escapeHTML(message.message)}
+                </div>
+
+                <div class="message-footer">
+                    <span>${timeLabel(message.created_at)}</span>
+                    ${receipt}
+
+                    ${mine ? `
+                        <button type="button" class="delete-message"
+                            data-delete-id="${message.id}">
+                            Delete
+                        </button>
+                    ` : ""}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+/* ---------------------------
+   SEND MESSAGE
+---------------------------- */
+
+async function sendMessage() {
+    const input = $("messageInput");
+    const message = input.value.trim();
+
+    if (
+        !message ||
+        !currentConversation ||
+        blockedByMe ||
+        blockedMe
+    ) {
+        return;
+    }
+
+    $("sendButton").disabled = true;
+
+    try {
+        const {error} = await db
+            .from("reader_messages")
+            .insert({
+                conversation_id:currentConversation,
+                sender_id:currentUser.id,
+                message
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+        input.style.height = "44px";
+
+        await loadMessages();
+        await loadReaders();
+
+    } catch(error) {
+        alert(error.message || "Message could not be sent.");
+    } finally {
+        $("sendButton").disabled = false;
+        input.focus();
+    }
+}
+
+/* ---------------------------
+   MESSAGE RECEIPTS
+---------------------------- */
+
+async function markMessagesDelivered() {
+    if (!currentConversation || blockedByMe || blockedMe) return;
+
+    const {error} = await db.rpc(
+        "mark_reader_messages_delivered",
+        {p_conversation_id:currentConversation}
+    );
+
+    if (error) {
+        console.error("Delivery receipt error:",error);
+    }
+}
+
+async function markMessagesRead() {
+    if (!currentConversation || blockedByMe || blockedMe) return;
+
+    const {error} = await db.rpc(
+        "mark_reader_messages_read",
+        {p_conversation_id:currentConversation}
+    );
+
+    if (error) {
+        console.error("Read receipt error:",error);
+    }
+}
+
+async function deleteMessage(messageId) {
+    if (!confirm("Delete this message?")) return;
+
+    const {error} = await db
+        .from("reader_messages")
+        .delete()
+        .eq("id",messageId)
+        .eq("sender_id",currentUser.id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    await loadMessages();
+    await loadReaders();
+}
+
+/* ---------------------------
+   BLOCK / UNBLOCK
+---------------------------- */
+
+async function toggleBlock() {
+    if (!currentReader) return;
+
+    try {
+        if (blockedByMe) {
+            const {error} = await db
+                .from("reader_blocks")
+                .delete()
+                .eq("blocker_id",currentUser.id)
+                .eq("blocked_id",currentReader.id);
+
+            if (error) throw error;
+
+        } else {
+            if (!confirm(
+                "Block this reader? They will no longer be able to message you."
+            )) {
+                return;
+            }
+
+            const {error} = await db
+                .from("reader_blocks")
+                .insert({
+                    blocker_id:currentUser.id,
+                    blocked_id:currentReader.id
+                });
+
+            if (error) throw error;
+        }
+
+        await checkBlockStatus();
+
+        $("blockButton").textContent =
+            blockedByMe ? "Unblock" : "Block";
+
+        $("composer").style.display =
+            blockedByMe || blockedMe ? "none" : "flex";
+
+        if (blockedByMe || blockedMe) {
+            setChatStatus("Messaging unavailable");
+            $("typingIndicator").textContent = "";
+
+            await removeChannel(presenceChannel);
+            await removeChannel(typingChannel);
+
+            presenceChannel = null;
+            typingChannel = null;
+
+        } else {
+            setChatStatus("Checking status...");
+
+            await setupPresence();
+            await setupConversationRealtime();
+        }
+
+    } catch(error) {
+        alert(error.message || "Could not update block settings.");
+    }
+}
+
+/* ---------------------------
+   LAST SEEN
+---------------------------- */
+
+async function loadLastSeen() {
+    if (!currentReader || blockedByMe || blockedMe) return;
+
+    const readerId = currentReader.id;
+
+    const {data,error} = await db.rpc(
+        "get_reader_last_seen",
+        {p_reader_id:readerId}
+    );
+
+    if (error) {
+        setChatStatus("Status unavailable");
+        return;
+    }
+
+    if (!data) {
+        setChatStatus("Offline");
+        return;
+    }
+
+    const date = new Date(data);
+
+    if (Number.isNaN(date.getTime())) {
+        setChatStatus("Offline");
+        return;
+    }
+
+    setChatStatus(
+        "Last seen " + date.toLocaleString()
+    );
+}
+
+async function updateMyLastSeen() {
+    if (!db || !currentUser) return;
+
+    const {error} = await db.rpc("update_my_reader_last_seen");
+
+    if (error) {
+        console.error("Last-seen update error:",error);
+    }
+}
+
+/* ---------------------------
+   MY PRESENCE SETTINGS
+---------------------------- */
+
+/*
+ * The database helper checks whether my own online-status
+ * preference permits publishing presence.
+ *
+ * It returns false when online visibility is disabled.
+ */
+async function canPublishMyPresence() {
+    const {data,error} = await db.rpc(
+        "can_view_reader_online_status",
+        {p_reader_id:currentUser.id}
+    );
+
+    if (error) {
+        console.error("Presence permission error:",error);
+        return false;
+    }
+
+    return data === true;
+}
+
+/* ---------------------------
+   VIEW ANOTHER READER'S PRESENCE
+---------------------------- */
+
+async function setupPresence() {
+    await removeChannel(presenceChannel);
+    presenceChannel = null;
+
+    currentPresenceOnline = false;
+
+    if (
+        !currentReader ||
+        blockedByMe ||
+        blockedMe ||
+        !isPageVisible
+    ) {
+        return;
+    }
+
+    const readerId = currentReader.id;
+    const topic = "phlexi:reader-presence:" + readerId;
+
+    const channel = db.channel(topic,{
+        config:{
+            private:true,
+            presence:{key:readerId}
+        }
+    });
+
+    presenceChannel = channel;
+
+    channel
+        .on("presence",{event:"sync"},() => {
+            if (
+                presenceChannel !== channel ||
+                currentReader?.id !== readerId
+            ) {
+                return;
+            }
+
+            const state = channel.presenceState();
+            const online = Object.keys(state).length > 0;
+
+            currentPresenceOnline = online;
+
+            if (online) {
+                setOnlineStatus();
+            } else {
+                loadLastSeen();
+            }
+        })
+        .subscribe(status => {
+            if (presenceChannel !== channel) return;
+
+            if (
+                status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT"
+            ) {
+                setChatStatus("Status unavailable");
+            }
+        });
+}
+
+/* ---------------------------
+   MY ONLINE PRESENCE
+---------------------------- */
+
+async function trackMyPresence() {
+    if (!db || !currentUser || !isPageVisible) return;
+
+    if (!myPresenceChannel) return;
+
+    const permitted = await canPublishMyPresence();
+
+    if (!permitted) {
+        await myPresenceChannel.untrack();
+        return;
+    }
+
+    const {error} = await myPresenceChannel.track({
+        reader_id:currentUser.id,
+        online:true,
+        last_seen_at:new Date().toISOString()
+    });
+
+    if (error) {
+        console.error("Presence tracking error:",error);
+    }
+}
+
+async function setupMyPresence() {
+    await removeChannel(myPresenceChannel);
+    myPresenceChannel = null;
+
+    if (!db || !currentUser || !isPageVisible) return;
+
+    const channel = db.channel(
+        "phlexi:reader-presence:" + currentUser.id,
+        {
+            config:{
+                private:true,
+                presence:{key:currentUser.id}
+            }
+        }
+    );
+
+    myPresenceChannel = channel;
+
+    channel.subscribe(async status => {
+        if (myPresenceChannel !== channel) return;
+
+        if (status === "SUBSCRIBED") {
+            await trackMyPresence();
+        }
+
+        if (
+            status === "CHANNEL_ERROR" ||
+            status === "TIMED_OUT"
+        ) {
+            console.error("Own presence channel unavailable.");
+        }
+    });
+}
+
+/* ---------------------------
+   REALTIME MESSAGES
+---------------------------- */
+
+async function setupConversationRealtime() {
+    await removeChannel(messageChannel);
+    await removeChannel(typingChannel);
+
+    messageChannel = null;
+    typingChannel = null;
+
+    if (!currentConversation) return;
+
+    const conversationId = currentConversation;
+
+    const channel = db.channel(
+        "phlexi-messages-" + conversationId
+    );
+
+    messageChannel = channel;
+
+    channel
+        .on(
+            "postgres_changes",
+            {
+                event:"*",
+                schema:"public",
+                table:"reader_messages",
+                filter:"conversation_id=eq." + conversationId
+            },
+            async () => {
+                if (currentConversation !== conversationId) return;
+
+                await loadMessages();
+
+                if (!blockedByMe && !blockedMe) {
+                    await markMessagesDelivered();
+                    await markMessagesRead();
+                }
+
+                await loadReaders();
+            }
+        )
+        .subscribe(status => {
+            if (status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT") {
+                console.error("Message realtime connection unavailable.");
+            }
+        });
+
+    if (blockedByMe || blockedMe) return;
+
+    await setupTypingChannel();
+}
+
+/* ---------------------------
+   TYPING INDICATORS
+---------------------------- */
+
+async function setupTypingChannel() {
+    await removeChannel(typingChannel);
+    typingChannel = null;
+
+    if (
+        !currentConversation ||
+        blockedByMe ||
+        blockedMe
+    ) {
+        return;
+    }
+
+    const conversationId = currentConversation;
+    const channel = db.channel(
+        "phlexi:chat:" + conversationId,
+        {config:{private:true}}
+    );
+
+    typingChannel = channel;
+
+    channel
+        .on("broadcast",{event:"typing"},payload => {
+            if (
+                typingChannel !== channel ||
+                currentConversation !== conversationId ||
+                payload.payload?.sender_id !== currentReader?.id
+            ) {
+                return;
+            }
+
+            $("typingIndicator").textContent =
+                (currentReader.display_name || "Reader") +
+                " is typing...";
+
+            clearTimeout(typingClearTimer);
+
+            typingClearTimer = setTimeout(() => {
+                $("typingIndicator").textContent = "";
+            },2500);
+        })
+        .subscribe(status => {
+            if (status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT") {
+                console.error("Typing channel unavailable.");
+            }
+        });
+}
+
+async function sendTyping() {
+    if (
+        !typingChannel ||
+        blockedByMe ||
+        blockedMe
+    ) {
+        return;
+    }
+
+    clearTimeout(typingTimer);
+
+    typingTimer = setTimeout(async () => {
+        const channel = typingChannel;
+
+        if (!channel) return;
+
+        const {error} = await channel.send({
+            type:"broadcast",
+            event:"typing",
+            payload:{sender_id:currentUser.id}
+        });
+
+        if (error) {
+            console.error("Typing event error:",error);
+        }
+    },250);
+}
+
+/* ---------------------------
+   CLOSE CHAT
+---------------------------- */
+
+async function closeChat() {
+    document.body.classList.remove("chat-open");
+
+    await cleanupConversationChannels();
+
+    currentReader = null;
+    currentConversation = null;
+
+    blockedByMe = false;
+    blockedMe = false;
+
+    $("typingIndicator").textContent = "";
+    $("messages").innerHTML = "";
+
+    setChatStatus("Offline");
+
+    $("emptyState").style.display = "block";
+    $("chatHeader").style.display = "none";
+    $("composer").style.display = "none";
+
+    await loadReaders();
+}
+
+/* ---------------------------
+   PAGE VISIBILITY
+---------------------------- */
+
+async function handleVisibilityChange() {
+    isPageVisible = !document.hidden;
+
+    if (!currentUser || !db) return;
+
+    if (!isPageVisible) {
+        await updateMyLastSeen();
+
+        /*
+         * Remove online presence while the page is hidden.
+         * This prevents background tabs from appearing online.
+         */
+        if (myPresenceChannel) {
+            await myPresenceChannel.untrack();
+        }
+
+        currentPresenceOnline = false;
+
+        return;
+    }
+
+    await updateMyLastSeen();
+
+    await removeChannel(myPresenceChannel);
+    myPresenceChannel = null;
+
+    await setupMyPresence();
+
+    if (currentReader && !blockedByMe && !blockedMe) {
+        await setupPresence();
+    }
+
+    await loadReaders();
+
+    if (currentConversation && !blockedByMe && !blockedMe) {
+        await markMessagesDelivered();
+        await markMessagesRead();
+    }
+}
+
+async function handlePageHidden() {
+    if (pageIsClosing || !db) return;
+
+    pageIsClosing = true;
+
+    clearInterval(refreshTimer);
+    clearTimeout(presenceRetryTimer);
+
+    if (myPresenceChannel) {
+        try {
+            await myPresenceChannel.untrack();
+        } catch(error) {
+            console.error(error);
+        }
+    }
+
+    await updateMyLastSeen();
+
+    await removeChannel(myPresenceChannel);
+    await cleanupConversationChannels();
+
+    myPresenceChannel = null;
+}
+
+/* ---------------------------
+   EVENT LISTENERS
+---------------------------- */
+
+$("messagesTab").addEventListener("click",() => {
+    switchTab("messages");
+});
+
+$("friendsTab").addEventListener("click",() => {
+    switchTab("friends");
+});
+
+$("findFriendsButton").addEventListener("click",() => {
+    switchTab("friends");
+});
+
+$("backButton").addEventListener("click",closeChat);
+
+$("blockButton").addEventListener("click",toggleBlock);
+
+$("refreshButton").addEventListener("click",async () => {
+    if (activeTab === "friends") {
+        await findFriends($("friendsSearch").value);
+    } else {
+        await loadReaders();
+    }
+});
+
+$("friendsSearch").addEventListener("input",() => {
+    clearTimeout(friendsSearchTimer);
+
+    friendsSearchTimer = setTimeout(() => {
+        findFriends($("friendsSearch").value);
+    },300);
+});
+
+$("sendButton").addEventListener("click",sendMessage);
+
+$("messageInput").addEventListener("input",() => {
+    const input = $("messageInput");
+
+    input.style.height = "44px";
+
+    input.style.height =
+        Math.min(input.scrollHeight,130) + "px";
+
+    sendTyping();
+});
+
+$("messageInput").addEventListener("keydown",event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+$("readerSearch").addEventListener("input",() => {
+    const query = $("readerSearch").value.toLowerCase().trim();
+
+    renderReaders(readers.filter(reader =>
+        (reader.display_name || "").toLowerCase().includes(query) ||
+        (reader.username || "").toLowerCase().includes(query)
+    ));
+});
+
+document.addEventListener(
+    "visibilitychange",
+    handleVisibilityChange
+);
+
+window.addEventListener("pagehide",handlePageHidden);
+
+/* ---------------------------
+   START CHAT
+---------------------------- */
+
+async function start() {
+    if (
+        !window.phlexiSupabaseReady ||
+        !window.phlexiSupabase
+    ) {
+        showNotice(
+            "Supabase is not configured. Check your Supabase configuration files."
+        );
+        return;
+    }
+
+    db = window.phlexiSupabase;
+
+    const {data,error} = await db.auth.getUser();
+
+    if (error || !data.user) {
+        location.href = "auth.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    await updateMyLastSeen();
+
+    if (isPageVisible) {
+        await setupMyPresence();
+    }
+
+    await loadReaders();
+
+    const params = new URLSearchParams(location.search);
+    const targetReader = params.get("reader");
+
+    if (targetReader) {
+        await openConversation(targetReader);
+    }
+
+    refreshTimer = setInterval(async () => {
+        if (!isPageVisible || pageIsClosing) return;
+
+        await updateMyLastSeen();
+        await loadReaders();
+    },60000);
+}
+
+start();
+
+})();
+</script>
+
+</body>
+</html>

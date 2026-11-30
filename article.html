@@ -1,10 +1,15 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Story | Phlexi~News</title>
+
 <link rel="stylesheet" href="styles.css">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><style>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
 .article-wrap{max-width:850px;margin:50px auto;padding:0 22px}
 .article-wrap h1{font:800 clamp(2.2rem,5vw,4rem)/1.1 'Playfair Display',serif;margin:18px 0}
 .article-image{width:100%;max-height:470px;object-fit:cover;margin:25px 0;border-radius:8px}
@@ -36,31 +41,92 @@
 .auth-message{background:#f5f0e5;color:#333;padding:16px;border-radius:7px;margin:20px 0}
 .auth-message a{color:#8b671e;font-weight:800}
 #pageNote{margin-top:12px;font-size:14px}
-@media(max-width:600px){.article-wrap{margin:30px auto}.replies{margin-left:10px;padding-left:10px}}
-</style></head><body><div class="topbar">
+
+@media(max-width:600px){
+  .article-wrap{margin:30px auto}
+  .replies{margin-left:10px;padding-left:10px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
   <div class="container topbar-inner">
     <span>PHLEXI~NEWS</span>
     <a href="index.html">← Home</a>
   </div>
-</div><main class="article-wrap">  <div id="storyContent">
-    <p>Loading story…</p>
-  </div>  <div id="pageNote" role="status"></div>  <section class="comments-section" id="commentsSection" hidden>
-    <h2>Join the conversation<span style="color:#b99137">.</span></h2><p class="comment-note">
-  Share your thoughts and join the discussion with other readers.
-</p>
-
-<div id="commentLogin"></div>
-
-<form class="comment-form" id="commentForm" hidden>
-  <textarea id="commentInput" maxlength="3000" required placeholder="Write your comment here..."></textarea>
-  <button type="submit" id="commentSubmit">Post Comment</button>
-</form>
-
-<div id="commentsList">
-  <p>Loading comments...</p>
 </div>
 
-  </section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script>
+<main class="article-wrap">
+
+  <div id="storyContent">
+    <p>Loading story…</p>
+  </div>
+
+  <div id="pageNote" role="status"></div>
+
+  <section class="comments-section" id="commentsSection" hidden>
+
+    <h2>Join the conversation<span style="color:#b99137">.</span></h2>
+
+    <p class="comment-note">
+      Share your thoughts and join the discussion with other readers.
+    </p>
+
+    <div id="commentLogin"></div>
+
+    <form class="comment-form" id="commentForm" hidden>
+      <textarea id="commentInput" maxlength="3000" required placeholder="Write your comment here..."></textarea>
+      <button type="submit" id="commentSubmit">Post Comment</button>
+    </form>
+
+    <div id="commentsList">
+      <p>Loading comments...</p>
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- PHLEXI~NEWS ADVERTISEMENT POPUP -->
+
+<div id="advertPopup" class="advert-popup hidden" aria-hidden="true">
+
+  <div class="advert-popup-content">
+
+    <button
+      type="button"
+      id="closeAdvert"
+      class="advert-close"
+      aria-label="Close advertisement">
+      &times;
+    </button>
+
+    <span class="advert-label">ADVERTISEMENT</span>
+
+    <a id="advertPopupLink" href="#" target="_blank" rel="noopener noreferrer">
+      <img id="advertPopupImage" src="" alt="Advertisement banner">
+    </a>
+
+    <h3 id="advertPopupTitle"></h3>
+
+  </div>
+
+</div>
+
+
+<!-- SUPABASE CONNECTION -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+
+
+<!-- ARTICLE FUNCTIONALITY -->
+
+<script>
 (() => {
 
 const root = document.querySelector("#storyContent");
@@ -468,88 +534,95 @@ document.addEventListener("click", async event => {
 
     area.innerHTML = `
       <form class="reply-form" data-parent="${esc(commentId)}">
-        <textarea maxlength="3000" required placeholder="Write your reply..."></textarea>    <button type="submit">Post Reply</button>
-  </form>
-`;
+        <textarea maxlength="3000" required placeholder="Write your reply..."></textarea>
+        <button type="submit">Post Reply</button>
+      </form>
+    `;
 
-}
+  }
 });
 
 commentForm.addEventListener("submit", async event => {
 
-event.preventDefault();
+  event.preventDefault();
 
-const input = document.getElementById("commentInput");
-const button = document.getElementById("commentSubmit");
+  const input = document.getElementById("commentInput");
+  const button = document.getElementById("commentSubmit");
 
-const content = input.value.trim();
-if (!content) return;
+  const content = input.value.trim();
+  if (!content) return;
 
-button.disabled = true;
+  button.disabled = true;
 
-const success = await postComment(content);
+  const success = await postComment(content);
 
-if (success) input.value = "";
+  if (success) input.value = "";
 
-button.disabled = false;
+  button.disabled = false;
 });
 
 commentsList.addEventListener("submit", async event => {
 
-const form = event.target.closest(".reply-form");
-if (!form) return;
+  const form = event.target.closest(".reply-form");
+  if (!form) return;
 
-event.preventDefault();
+  event.preventDefault();
 
-const input = form.querySelector("textarea");
-const button = form.querySelector("button");
+  const input = form.querySelector("textarea");
+  const button = form.querySelector("button");
 
-const content = input.value.trim();
-const parentId = form.dataset.parent;
+  const content = input.value.trim();
+  const parentId = form.dataset.parent;
 
-if (!content) return;
+  if (!content) return;
 
-button.disabled = true;
+  button.disabled = true;
 
-await postComment(content, parentId);
+  await postComment(content, parentId);
 });
 
 async function start() {
 
-if (!window.phlexiSupabaseReady || !window.phlexiSupabase) {
-root.innerHTML = "<h1>Website configuration needed</h1><p>Supabase is not connected. Please check your configuration.</p>";
-return;
-}
+  if (!window.phlexiSupabaseReady || !window.phlexiSupabase) {
+    root.innerHTML = "<h1>Website configuration needed</h1><p>Supabase is not connected. Please check your configuration.</p>";
+    return;
+  }
 
-db = window.phlexiSupabase;
+  db = window.phlexiSupabase;
 
-await getUser();
+  await getUser();
 
-const loaded = await loadArticle();
-if (!loaded) return;
+  const loaded = await loadArticle();
+  if (!loaded) return;
 
-updateCommentAccess();
+  updateCommentAccess();
 
-await loadLikesAndSaved();
-await loadComments();
+  await loadLikesAndSaved();
+  await loadComments();
 
-db.auth.onAuthStateChange(() => {
-setTimeout(async () => {
-await getUser();
-updateCommentAccess();
-await loadLikesAndSaved();
-await loadComments();
-}, 0);
-});
+  db.auth.onAuthStateChange(() => {
+    setTimeout(async () => {
+      await getUser();
+      updateCommentAccess();
+      await loadLikesAndSaved();
+      await loadComments();
+    }, 0);
+  });
 }
 
 start();
 
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase.js"></script>
+
+
+<!-- OTHER WEBSITE FEATURES -->
+
 <script src="maintenance.js"></script>
+
+<!-- ADVERTISEMENT SYSTEM -->
+
+<script src="advertisements.js"></script>
+
 </body>
 </html>

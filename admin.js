@@ -5,6 +5,307 @@
   const $ = id => document.getElementById(id);
   const db = window.phlexiSupabase;
 
+  // ======================================
+  // PHLEXI NEWSROOM MANAGEMENT
+  // RSS collection is review-only. Automatic publishing stays disabled.
+  // ======================================
+
+  async function loadNewsroomSources() {
+    const list = $("newsSourceList");
+    if (!list) return;
+
+    list.textContent = "Loading news sources...";
+    const { data, error } = await db
+      .from("newsroom_sources")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Could not load news sources: " + error.message;
+      console.error("Newsroom sources error:", error);
+      return;
+    }
+
+    if (!data?.length) {
+      list.innerHTML = '<div class="empty-state">No news sources have been added yet.</div>';
+      return;
+    }
+
+    list.innerHTML = data.map(source => `
+      <div class="admin-item newsroom-source-item">
+        <div class="newsroom-copy">
+          <strong>${escapeHtml(source.source_name)}</strong>
+          <small>Status: ${source.is_active ? "ACTIVE" : "INACTIVE"} · Automatic publishing: OFF</small>
+          <small class="newsroom-url">${escapeHtml(source.feed_url)}</small>
+          <p>${escapeHtml(source.permission_notes || "No permission/licensing notes recorded.")}</p>
+        </div>
+        <button type="button" class="admin-btn ${source.is_active ? "danger-btn" : "light"}" data-toggle-news-source="${escapeHtml(source.id)}" data-active="${source.is_active ? "true" : "false"}">
+          ${source.is_active ? "Deactivate source" : "Activate source"}
+        </button>
+      </div>
+    `).join("");
+
+    list.querySelectorAll("[data-toggle-news-source]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const currentlyActive = button.dataset.active === "true";
+        const source = data.find(row => String(row.id) === button.dataset.toggleNewsSource);
+        if (!source) return;
+
+        if (!currentlyActive && !String(source.permission_notes || "").trim()) {
+          say("newsroomNote", "Add permission/licensing notes before activating this source.");
+          return;
+        }
+
+        button.disabled = true;
+        const { error: updateError } = await db
+          .from("newsroom_sources")
+          .update({
+            is_active: !currentlyActive,
+            trusted_for_auto: false,
+            auto_publish_enabled: false
+          })
+          .eq("id", source.id);
+
+        if (updateError) {
+          button.disabled = false;
+          say("newsroomNote", "Could not update source: " + updateError.message);
+          return;
+        }
+
+        say("newsroomNote", currentlyActive ? "Source deactivated." : "Source activated for collection. Stories still require manual review.");
+        await loadNewsroomSources();
+      });
+    });
+  }
+
+  async function loadNewsroomItems() {
+    const list = $("newsItemList");
+    if (!list) return;
+
+    list.textContent = "Loading collected stories...";
+    const { data, error } = await db
+      .from("newsroom_items")
+      .select(`
+        id, original_title, original_summary, original_url, status, collected_at,
+        article_id, newsroom_sources(source_name)
+      `)
+      .order("collected_at", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      list.textContent = "Could not load collected stories: " + error.message;
+      console.error("Newsroom items error:", error);
+      return;
+    }
+
+    if (!data?.length) {
+      list.innerHTML = '<div class="empty-state">No stories have been collected yet. The hourly collector only runs when at least one source is active.</div>';
+      return;
+    }
+
+    list.innerHTML = data.map(item => {
+      const status = String(item.status || "unknown").toLowerCase();
+      const canReview = ["collected", "pending_review"].includes(status) && !item.article_id;
+      const originalUrl = safeHttpUrl(item.original_url);
+      return `
+        <article class="admin-item newsroom-story-item">
+          <div class="newsroom-copy">
+            <strong>${escapeHtml(item.original_title || "Untitled feed item")}</strong>
+            <small>Source: ${escapeHtml(item.newsroom_sources?.source_name || "Unknown")}</small>
+            <small>Status: <b>${escapeHtml(status.replaceAll("_", " ").toUpperCase())}</b></small>
+            <p>${escapeHtml(item.original_summary || "The feed did not provide a summary.")}</p>
+            ${originalUrl ? `<a href="${escapeHtml(originalUrl)}" target="_blank" rel="noopener noreferrer">View original source ↗</a>` : "<small>Original link unavailable or invalid.</small>"}
+            <small>Collected: ${escapeHtml(formatDate(item.collected_at))}</small>
+            ${item.article_id ? `<small>Draft article created: ${escapeHtml(item.article_id)}</small>` : ""}
+          </div>
+          ${canReview ? `
+            <div class="admin-actions newsroom-review-actions">
+              <button type="button" class="admin-btn" data-approve-news-item="${escapeHtml(item.id)}">Approve as draft</button>
+              <button type="button" class="admin-btn danger-btn" data-reject-news-item="${escapeHtml(item.id)}">Reject</button>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-approve-news-item]").forEach(button => {
+      button.addEventListener("click", () => approveNewsroomItem(button.dataset.approveNewsItem, button));
+    });
+    list.querySelectorAll("[data-reject-news-item]").forEach(button => {
+      button.addEventListener("click", () => rejectNewsroomItem(button.dataset.rejectNewsItem, button));
+    });
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || ""));
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function approveNewsroomItem(itemId, button) {
+    const itemResult = await db.from("newsroom_items")
+      .select("id, original_title, original_summary, original_url, status, article_id, newsroom_sources(source_name)")
+      .eq("id", itemId)
+      .maybeSingle();
+
+    if (itemResult.error || !itemResult.data) {
+      say("newsroomNote", "Could not retrieve this story for review.");
+      return;
+    }
+
+    const item = itemResult.data;
+    if (item.article_id) {
+      say("newsroomNote", "A draft article is already linked to this newsroom item. No duplicate was created.");
+      await loadNewsroomItems();
+      return;
+    }
+    if (!["collected", "pending_review"].includes(String(item.status).toLowerCase())) {
+      say("newsroomNote", "This item is no longer awaiting review.");
+      await loadNewsroomItems();
+      return;
+    }
+
+    const title = String(item.original_title || "").trim();
+    const summary = String(item.original_summary || "").trim();
+    const sourceName = item.newsroom_sources?.source_name || "Original source";
+    const sourceUrl = safeHttpUrl(item.original_url);
+    if (!title || !sourceUrl) {
+      say("newsroomNote", "This feed item is missing a valid headline or original URL and cannot be converted to a draft.");
+      return;
+    }
+
+    if (!confirm("Create an UNPUBLISHED DRAFT from this RSS headline and short feed summary?\n\nYou must verify the story, write original reporting, and check usage rights before publishing.")) return;
+
+    button.disabled = true;
+    say("newsroomNote", "Creating draft article...");
+
+    try {
+      // This is a review stub based only on RSS metadata, not verified journalism.
+      const draftBody = [
+        summary || "No summary was supplied by the RSS feed. Add independently verified reporting before publication.",
+        "",
+        `Source attribution: ${sourceName}`,
+        `Original story: ${sourceUrl}`,
+        "",
+        "EDITORIAL CHECK REQUIRED: Verify the facts independently, add original reporting, and confirm permission/licensing before publishing."
+      ].join("\n");
+
+      const { data: article, error: insertError } = await db
+        .from("articles")
+        .insert({
+          title,
+          slug: `${slugify(title)}-${Date.now().toString(36)}`.slice(0, 100),
+          category: "General",
+          excerpt: (summary || "RSS item awaiting editorial review.").slice(0, 400),
+          body: draftBody,
+          author: "Phlexi~News Desk",
+          image_url: null,
+          status: "draft",
+          published_at: null
+        })
+        .select("id")
+        .single();
+
+      if (insertError) throw insertError;
+
+      const { error: updateError } = await db
+        .from("newsroom_items")
+        .update({ status: "approved", article_id: article.id, publish_mode: "review" })
+        .eq("id", itemId)
+        .is("article_id", null);
+
+      if (updateError) {
+        console.error("Draft created but newsroom link update failed:", updateError);
+        say("newsroomNote", `Draft ${article.id} was created, but the newsroom item could not be linked. Do not approve it again; check the Articles list for the draft.`);
+      } else {
+        say("newsroomNote", "Draft created successfully. It remains unpublished and requires editorial verification.");
+      }
+
+      await Promise.all([loadNewsroomItems(), loadArticles()]);
+    } catch (error) {
+      console.error("Newsroom approval error:", error);
+      say("newsroomNote", "Could not create draft: " + error.message);
+    } finally {
+      if (button?.isConnected) button.disabled = false;
+    }
+  }
+
+  async function rejectNewsroomItem(itemId, button) {
+    if (!confirm("Reject this collected story? It will remain in the newsroom history as rejected.")) return;
+    button.disabled = true;
+    const { error } = await db
+      .from("newsroom_items")
+      .update({ status: "rejected", publish_mode: "review" })
+      .eq("id", itemId)
+      .in("status", ["collected", "pending_review"]);
+
+    if (error) {
+      button.disabled = false;
+      say("newsroomNote", "Could not reject story: " + error.message);
+      return;
+    }
+    say("newsroomNote", "Story marked as rejected.");
+    await loadNewsroomItems();
+  }
+
+  async function loadNewsroom() {
+    await Promise.all([loadNewsroomSources(), loadNewsroomItems()]);
+  }
+
+  // ADD NEWS SOURCE — new sources start inactive and can never auto-publish.
+  const newsSourceForm = $("newsSourceForm");
+  if (newsSourceForm) {
+    newsSourceForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = newsSourceForm.querySelector('button[type="submit"]');
+      const sourceName = $("newsSourceName").value.trim();
+      const feedUrl = safeHttpUrl($("newsSourceUrl").value.trim());
+      const permissionNotes = $("newsSourcePermission").value.trim();
+
+      if (!sourceName || !feedUrl) {
+        say("newsSourceNote", "Enter a source name and a valid HTTP/HTTPS RSS URL.");
+        return;
+      }
+      if (!permissionNotes) {
+        say("newsSourceNote", "Record the source's permission/licensing status or restrictions before adding it.");
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Adding...";
+      const { error } = await db.from("newsroom_sources").insert({
+        source_name: sourceName,
+        feed_url: feedUrl,
+        source_type: "rss",
+        permission_notes: permissionNotes,
+        is_active: false,
+        trusted_for_auto: false,
+        auto_publish_enabled: false
+      });
+      button.disabled = false;
+      button.textContent = "Add News Source";
+
+      if (error) {
+        console.error("Add source error:", error);
+        say("newsSourceNote", "Could not add source: " + error.message);
+        return;
+      }
+      newsSourceForm.reset();
+      say("newsSourceNote", "Source added inactive. Activate it only after checking permission/licensing. Automatic publishing remains OFF.");
+      await loadNewsroomSources();
+    });
+  }
+
+  $("resetNewsSource")?.addEventListener("click", () => {
+    newsSourceForm?.reset();
+    say("newsSourceNote", "");
+  });
+  $("refreshNewsSources")?.addEventListener("click", loadNewsroomSources);
+  $("refreshNewsItems")?.addEventListener("click", loadNewsroomItems);
+
   const configWarning = $("configWarning");
   const loginPanel = $("loginPanel");
   const dashboard = $("dashboard");
@@ -37,6 +338,17 @@
     return Number.isNaN(date.getTime())
       ? "Unknown"
       : date.toLocaleString();
+  };
+
+  // FORMAT NAIRA
+  const formatNaira = kobo => {
+    const amount = Number(kobo || 0) / 100;
+
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      minimumFractionDigits: 2
+    }).format(amount);
   };
 
   // CREATE ARTICLE SLUG
@@ -109,7 +421,10 @@
         loadReaders(),
         loadAnalytics(),
         loadWeeklyLeaderboards(),
-        createMaintenanceControl()
+        createMaintenanceControl(),
+        loadWithdrawals(),
+        loadNewsroom(),
+        loadAdvertisements()
       ]);
 
       say("loginNote", "");
@@ -432,9 +747,13 @@
       : '<tr><td colspan="2">No subscribers yet.</td></tr>';
   }
 
-  // CONTACT MESSAGES
+// CONTACT MESSAGES
   async function loadMessages() {
     const box = $("messageList");
+
+    if (!box) return;
+
+    box.textContent = "Loading contact messages...";
 
     const { data, error } = await db
       .from("contact_messages")
@@ -442,50 +761,153 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      box.textContent = error.message;
+      box.textContent = "Could not load messages: " + error.message;
+      console.error("Contact messages error:", error);
       return;
     }
 
-    box.innerHTML = data.length
-      ? data.map(message => `
-          <div class="admin-item">
-            <div>
-              <strong>
-                ${escapeHtml(message.subject || "No subject")} ·
-                ${escapeHtml(message.name)}
-              </strong>
+    if (!data?.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          No contact messages yet.
+        </div>
+      `;
+      return;
+    }
 
-              <small>
-                ${escapeHtml(message.email)} ·
-                ${formatDate(message.created_at)}
-              </small>
+    box.innerHTML = data.map(message => `
+      <div class="admin-item contact-message-item">
 
-              <p>${escapeHtml(message.message)}</p>
-            </div>
+        <div class="contact-message-content">
 
-            <button class="admin-btn light"
-              data-read="${escapeHtml(message.id)}">
-              ${message.is_read ? "Mark unread" : "Mark read"}
-            </button>
-          </div>
-        `).join("")
-      : "No messages yet.";
+          <strong>
+            ${escapeHtml(message.subject || "No subject")}
+            ·
+            ${escapeHtml(message.name || "Unknown sender")}
+          </strong>
 
-    box.querySelectorAll("[data-read]").forEach(button => {
-      button.onclick = async () => {
+          <small>
+            Email: ${escapeHtml(message.email || "No email provided")}
+          </small>
+
+          <small>
+            Received: ${escapeHtml(formatDate(message.created_at))}
+          </small>
+
+          <small>
+            Status:
+            <b>${message.is_read ? "READ" : "UNREAD"}</b>
+          </small>
+
+          <p>${escapeHtml(message.message || "")}</p>
+
+        </div>
+
+        <div class="admin-actions">
+
+          <button
+            type="button"
+            class="admin-btn light"
+            data-copy-email="${escapeHtml(message.id)}">
+            Copy Email
+          </button>
+
+          <button
+            type="button"
+            class="admin-btn ${message.is_read ? "light" : "dark"}"
+            data-read="${escapeHtml(message.id)}">
+            ${message.is_read ? "Mark Unread" : "Mark Read"}
+          </button>
+
+        </div>
+
+      </div>
+    `).join("");
+
+    // COPY SENDER EMAIL
+    box.querySelectorAll("[data-copy-email]").forEach(button => {
+      button.addEventListener("click", async () => {
+
         const message = data.find(
-          m => String(m.id) === button.dataset.read
+          item => String(item.id) === button.dataset.copyEmail
+        );
+
+        if (!message?.email) {
+          alert("This message has no email address.");
+          return;
+        }
+
+        const email = String(message.email).trim();
+
+        try {
+          await navigator.clipboard.writeText(email);
+
+          button.textContent = "Copied!";
+          button.disabled = true;
+
+          setTimeout(() => {
+            if (button.isConnected) {
+              button.textContent = "Copy Email";
+              button.disabled = false;
+            }
+          }, 1800);
+
+        } catch (error) {
+          console.error("Clipboard error:", error);
+
+          // Fallback for browsers where clipboard access is unavailable.
+          const input = document.createElement("textarea");
+          input.value = email;
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+
+          document.body.appendChild(input);
+          input.select();
+
+          const copied = document.execCommand("copy");
+          input.remove();
+
+          if (copied) {
+            button.textContent = "Copied!";
+            setTimeout(() => {
+              if (button.isConnected) {
+                button.textContent = "Copy Email";
+              }
+            }, 1800);
+          } else {
+            alert("Could not copy automatically. Email: " + email);
+          }
+        }
+      });
+    });
+
+    // MARK READ / UNREAD
+    box.querySelectorAll("[data-read]").forEach(button => {
+      button.addEventListener("click", async () => {
+
+        const message = data.find(
+          item => String(item.id) === button.dataset.read
         );
 
         if (!message) return;
 
-        const { error } = await db.from("contact_messages")
-          .update({ is_read: !message.is_read })
+        button.disabled = true;
+
+        const { error: updateError } = await db
+          .from("contact_messages")
+          .update({
+            is_read: !message.is_read
+          })
           .eq("id", message.id);
 
-        if (error) alert(error.message);
-        else await loadMessages();
-      };
+        if (updateError) {
+          alert("Could not update message: " + updateError.message);
+          button.disabled = false;
+          return;
+        }
+
+        await loadMessages();
+      });
     });
   }
 
@@ -669,6 +1091,378 @@
     );
 
     renderReaders(filtered);
+  });
+
+  // READER WITHDRAWAL MANAGEMENT
+
+  let allWithdrawals = [];
+
+  async function loadWithdrawals() {
+    const box = $("withdrawalList");
+
+    if (!box) return;
+
+    box.textContent = "Loading withdrawal requests...";
+    say("withdrawalNote", "");
+
+    try {
+      const { data, error } = await db
+        .from("reader_withdrawals")
+        .select("*")
+        .order("requested_at", { ascending: false });
+
+      if (error) throw error;
+
+      allWithdrawals = data || [];
+
+      const pending = allWithdrawals.filter(
+        item => item.status === "pending"
+      ).length;
+
+      const approved = allWithdrawals.filter(
+        item => item.status === "approved"
+      ).length;
+
+      const paid = allWithdrawals.filter(
+        item => item.status === "paid"
+      ).length;
+
+      say("pendingWithdrawalCount", pending);
+      say("approvedWithdrawalCount", approved);
+      say("paidWithdrawalCount", paid);
+
+      renderWithdrawals(allWithdrawals);
+
+      say(
+        "withdrawalNote",
+        "Withdrawal records updated successfully."
+      );
+
+    } catch (error) {
+      console.error("Withdrawal loading error:", error);
+
+      box.textContent =
+        "Could not load withdrawal requests: " + error.message;
+
+      say(
+        "withdrawalNote",
+        "Check the reader_withdrawals table and administrator SELECT permissions."
+      );
+    }
+  }
+
+  function renderWithdrawals(withdrawals) {
+    const box = $("withdrawalList");
+
+    if (!withdrawals.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          No withdrawal requests have been submitted yet.
+        </div>
+      `;
+      return;
+    }
+
+    box.innerHTML = withdrawals.map(item => {
+      const status = String(item.status || "unknown").toLowerCase();
+
+      const points = Number(item.points_requested) || 0;
+
+      const amount = formatNaira(item.amount_kobo);
+
+      let actionButtons = "";
+
+      if (status === "pending") {
+        actionButtons = `
+          <div class="admin-actions">
+            <button type="button"
+              class="admin-btn"
+              data-approve-withdrawal="${escapeHtml(item.id)}">
+              Approve
+            </button>
+
+            <button type="button"
+              class="admin-btn danger-btn"
+              data-reject-withdrawal="${escapeHtml(item.id)}">
+              Reject
+            </button>
+          </div>
+        `;
+      }
+
+      if (status === "approved") {
+        actionButtons = `
+          <div class="admin-actions">
+            <button type="button"
+              class="admin-btn"
+              data-pay-withdrawal="${escapeHtml(item.id)}">
+              Mark as Paid
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="withdrawal-item">
+
+          <h3>Withdrawal Request</h3>
+
+          <span class="withdrawal-status ${escapeHtml(status)}">
+            ${escapeHtml(status)}
+          </span>
+
+          <div class="withdrawal-details">
+
+            <div>
+              <small>Reader ID</small>
+              <strong>${escapeHtml(item.reader_id || "Unknown")}</strong>
+            </div>
+
+            <div>
+              <small>Points Requested</small>
+              <strong>${points.toLocaleString("en-NG")} points</strong>
+            </div>
+
+            <div>
+              <small>Withdrawal Amount</small>
+              <strong>${escapeHtml(amount)}</strong>
+            </div>
+
+            <div>
+              <small>Request Date</small>
+              <strong>${escapeHtml(formatDate(item.requested_at))}</strong>
+            </div>
+
+            <div>
+              <small>Bank Name</small>
+              <strong>${escapeHtml(item.bank_name || "Not available")}</strong>
+            </div>
+
+            <div>
+              <small>Account Name</small>
+              <strong>${escapeHtml(item.account_name || "Not available")}</strong>
+            </div>
+
+            <div>
+              <small>Account Number</small>
+              <strong>${escapeHtml(item.account_number || "Not available")}</strong>
+            </div>
+
+            <div>
+              <small>Bank Code</small>
+              <strong>${escapeHtml(item.bank_code || "Not available")}</strong>
+            </div>
+
+            <div>
+              <small>Processed Date</small>
+              <strong>${escapeHtml(formatDate(item.processed_at))}</strong>
+            </div>
+
+            <div>
+              <small>Paid Date</small>
+              <strong>${escapeHtml(formatDate(item.paid_at))}</strong>
+            </div>
+
+          </div>
+
+          ${
+            item.admin_note
+              ? `<p><strong>Admin note:</strong> ${escapeHtml(item.admin_note)}</p>`
+              : ""
+          }
+
+          ${
+            item.payment_reference
+              ? `<p><strong>Payment reference:</strong> ${escapeHtml(item.payment_reference)}</p>`
+              : ""
+          }
+
+          ${actionButtons}
+
+        </div>
+      `;
+    }).join("");
+
+    // APPROVE WITHDRAWAL
+    box.querySelectorAll("[data-approve-withdrawal]").forEach(button => {
+      button.addEventListener("click", async () => {
+        await approveWithdrawal(button.dataset.approveWithdrawal);
+      });
+    });
+
+    // REJECT WITHDRAWAL
+    box.querySelectorAll("[data-reject-withdrawal]").forEach(button => {
+      button.addEventListener("click", async () => {
+        await rejectWithdrawal(button.dataset.rejectWithdrawal);
+      });
+    });
+
+    // MARK WITHDRAWAL AS PAID
+    box.querySelectorAll("[data-pay-withdrawal]").forEach(button => {
+      button.addEventListener("click", async () => {
+        await markWithdrawalPaid(button.dataset.payWithdrawal);
+      });
+    });
+  }
+
+  // APPROVE WITHDRAWAL
+  async function approveWithdrawal(withdrawalId) {
+    const confirmed = confirm(
+      "Approve this withdrawal request?\n\nThe reader's points will be deducted by the secure Supabase approval function."
+    );
+
+    if (!confirmed) return;
+
+    say("withdrawalNote", "Approving withdrawal...");
+
+    try {
+      const { data, error } = await db.rpc(
+        "approve_reader_withdrawal",
+        {
+          p_withdrawal_id: withdrawalId
+        }
+      );
+
+      if (error) throw error;
+
+      say(
+        "withdrawalNote",
+        typeof data === "string"
+          ? data
+          : "Withdrawal approved successfully."
+      );
+
+      await loadWithdrawals();
+
+    } catch (error) {
+      console.error("Withdrawal approval error:", error);
+
+      say(
+        "withdrawalNote",
+        "Approval failed: " + error.message
+      );
+    }
+  }
+
+  // REJECT WITHDRAWAL
+  async function rejectWithdrawal(withdrawalId) {
+    const note = prompt(
+      "Enter a reason for rejecting this withdrawal request:"
+    );
+
+    if (note === null) return;
+
+    if (!note.trim()) {
+      say(
+        "withdrawalNote",
+        "Please provide a rejection reason."
+      );
+      return;
+    }
+
+    if (!confirm("Are you sure you want to reject this withdrawal?")) {
+      return;
+    }
+
+    say("withdrawalNote", "Rejecting withdrawal...");
+
+    try {
+      const { data, error } = await db.rpc(
+        "reject_reader_withdrawal",
+        {
+          p_withdrawal_id: withdrawalId,
+          p_admin_note: note.trim()
+        }
+      );
+
+      if (error) throw error;
+
+      say(
+        "withdrawalNote",
+        typeof data === "string"
+          ? data
+          : "Withdrawal rejected successfully."
+      );
+
+      await loadWithdrawals();
+
+    } catch (error) {
+      console.error("Withdrawal rejection error:", error);
+
+      say(
+        "withdrawalNote",
+        "Rejection failed: " + error.message
+      );
+    }
+  }
+
+  // MARK WITHDRAWAL AS PAID
+  async function markWithdrawalPaid(withdrawalId) {
+    const reference = prompt(
+      "Enter the bank transfer payment reference:"
+    );
+
+    if (reference === null) return;
+
+    if (!reference.trim()) {
+      say(
+        "withdrawalNote",
+        "A payment reference is required."
+      );
+      return;
+    }
+
+    if (!confirm(
+      "Have you actually transferred the money to the reader's bank account?\n\nOnly continue if payment has been completed."
+    )) {
+      return;
+    }
+
+    say("withdrawalNote", "Recording completed payment...");
+
+    try {
+      const { data, error } = await db.rpc(
+        "mark_reader_withdrawal_paid",
+        {
+          p_withdrawal_id: withdrawalId,
+          p_payment_reference: reference.trim()
+        }
+      );
+
+      if (error) throw error;
+
+      say(
+        "withdrawalNote",
+        typeof data === "string"
+          ? data
+          : "Payment recorded successfully."
+      );
+
+      await loadWithdrawals();
+
+    } catch (error) {
+      console.error("Withdrawal payment error:", error);
+
+      say(
+        "withdrawalNote",
+        "Could not record payment: " + error.message
+      );
+    }
+  }
+
+  // REFRESH WITHDRAWALS
+  $("refreshWithdrawals").addEventListener("click", async () => {
+    const button = $("refreshWithdrawals");
+
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+      await loadWithdrawals();
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh Withdrawals ↻";
+    }
   });
 
   // ANALYTICS
@@ -959,29 +1753,460 @@
     }
   }
 
-function updateMaintenanceDisplay(enabled) {
-  const status = $("maintenanceStatus");
-  const toggle = $("maintenanceToggle");
+  function updateMaintenanceDisplay(enabled) {
+    const status = $("maintenanceStatus");
+    const toggle = $("maintenanceToggle");
 
-  status.textContent = enabled
-    ? "🔴 Maintenance Mode is ON"
-    : "🟢 Website is Online";
+    status.textContent = enabled
+      ? "🔴 Maintenance Mode is ON"
+      : "🟢 Website is Online";
 
-  toggle.textContent = enabled
-    ? "Turn Website Online"
-    : "Activate Maintenance Mode";
+    toggle.textContent = enabled
+      ? "Turn Website Online"
+      : "Activate Maintenance Mode";
 
-  toggle.dataset.enabled = String(enabled);
+    toggle.dataset.enabled = String(enabled);
 
-  toggle.className = enabled
-    ? "admin-btn dark"
-    : "admin-btn";
+    toggle.className = enabled
+      ? "admin-btn dark"
+      : "admin-btn";
 
-  // Enable the button
-  toggle.disabled = false;
-}
+    toggle.disabled = false;
+  }
+
+  // ADVERTISING MANAGEMENT
+
+  let allAdvertisements = [];
+
+  async function loadAdvertisements() {
+    const box = $("advertList");
+
+    if (!box) return;
+
+    box.textContent = "Loading advertisements...";
+
+    try {
+      const { data, error } = await db
+        .from("advertising_campaigns")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      allAdvertisements = data || [];
+
+      const now = Date.now();
+
+      const active = allAdvertisements.filter(ad =>
+        ad.status === "active" &&
+        ad.payment_status === "paid" &&
+        new Date(ad.starts_at).getTime() <= now &&
+        new Date(ad.ends_at).getTime() > now
+      );
+
+      const expired = allAdvertisements.filter(ad =>
+        new Date(ad.ends_at).getTime() <= now
+      );
+
+      const clicks = allAdvertisements.reduce(
+        (total, ad) => total + Number(ad.clicks || 0),
+        0
+      );
+
+      say("activeAdCount", active.length);
+      say("expiredAdCount", expired.length);
+      say("totalAdClicks", clicks);
+
+      renderAdvertisements();
+
+    } catch (error) {
+      console.error("Advertising loading error:", error);
+
+      box.textContent =
+        "Could not load advertisements: " + error.message;
+    }
+  }
+
+  function renderAdvertisements() {
+    const box = $("advertList");
+
+    if (!box) return;
+
+    if (!allAdvertisements.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          No advertising campaigns have been added yet.
+        </div>
+      `;
+      return;
+    }
+
+    box.innerHTML = allAdvertisements.map(ad => `
+      <div class="admin-item">
+
+        <div>
+          <strong>${escapeHtml(ad.advert_title)}</strong>
+
+          <small>
+            Advertiser: ${escapeHtml(ad.advertiser_name)}
+          </small>
+
+          <small>
+            Payment: ${escapeHtml(ad.payment_status.toUpperCase())}
+            · Status: ${escapeHtml(ad.status.toUpperCase())}
+          </small>
+
+          <small>
+            Impressions: ${Number(ad.impressions || 0).toLocaleString()}
+            · Clicks: ${Number(ad.clicks || 0).toLocaleString()}
+          </small>
+
+          <small>
+            Ends: ${escapeHtml(formatDate(ad.ends_at))}
+          </small>
+        </div>
+
+        <div class="admin-actions">
+
+          <button type="button"
+            class="admin-btn light"
+            data-edit-advert="${escapeHtml(ad.id)}">
+            Edit
+          </button>
+
+          <button type="button"
+            class="admin-btn light"
+            data-toggle-advert="${escapeHtml(ad.id)}">
+            ${ad.status === "active" ? "Pause" : "Activate"}
+          </button>
+
+          <button type="button"
+            class="admin-btn light danger"
+            data-delete-advert="${escapeHtml(ad.id)}">
+            Remove
+          </button>
+
+        </div>
+
+      </div>
+    `).join("");
+
+    box.querySelectorAll("[data-edit-advert]").forEach(button => {
+      button.onclick = () => {
+        const advert = allAdvertisements.find(
+          ad => String(ad.id) === button.dataset.editAdvert
+        );
+
+        if (advert) editAdvertisement(advert);
+      };
+    });
+
+    box.querySelectorAll("[data-toggle-advert]").forEach(button => {
+      button.onclick = async () => {
+        const advert = allAdvertisements.find(
+          ad => String(ad.id) === button.dataset.toggleAdvert
+        );
+
+        if (!advert) return;
+
+        const nextStatus =
+          advert.status === "active" ? "paused" : "active";
+
+        const { error } = await db
+          .from("advertising_campaigns")
+          .update({ status: nextStatus })
+          .eq("id", advert.id);
+
+        if (error) {
+          alert(error.message);
+        } else {
+          await loadAdvertisements();
+        }
+      };
+    });
+
+    box.querySelectorAll("[data-delete-advert]").forEach(button => {
+      button.onclick = async () => {
+        const advert = allAdvertisements.find(
+          ad => String(ad.id) === button.dataset.deleteAdvert
+        );
+
+        if (!advert) return;
+
+        if (!confirm("Remove this advertising campaign permanently?")) {
+          return;
+        }
+
+        const { error } = await db
+          .from("advertising_campaigns")
+          .delete()
+          .eq("id", advert.id);
+
+        if (error) {
+          alert(error.message);
+        } else {
+          await loadAdvertisements();
+        }
+      };
+    });
+  }
+
+  // EDIT ADVERTISEMENT
+  function editAdvertisement(advert) {
+    $("advertId").value = advert.id;
+    $("advertiserName").value = advert.advertiser_name;
+    $("advertTitle").value = advert.advert_title;
+    $("advertLink").value = advert.destination_url;
+    $("advertPlacement").value = advert.placement;
+    $("advertPayment").value = advert.payment_status;
+    $("advertStatus").value = advert.status;
+
+    $("advertImage").required = false;
+
+    $("advertDuration").value = "custom";
+
+    $("customAdvertDates").classList.remove("hidden");
+
+    $("advertStartDate").value =
+      advert.starts_at.substring(0, 10);
+
+    $("advertEndDate").value =
+      advert.ends_at.substring(0, 10);
+
+    $("advertNote").textContent =
+      "Editing advertisement. Leave the image empty to keep the current banner.";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ADVERTISEMENT FORM AND BANNER UPLOAD
+
+  const advertForm = $("advertForm");
+
+  // SHOW CUSTOM CAMPAIGN DATES
+
+  $("advertDuration").addEventListener("change", () => {
+    const custom = $("advertDuration").value === "custom";
+
+    $("customAdvertDates").classList.toggle("hidden", !custom);
+
+    $("advertStartDate").required = custom;
+    $("advertEndDate").required = custom;
+  });
+
+  // CLEAR ADVERTISEMENT FORM
+
+  $("resetAdvertForm").addEventListener("click", () => {
+    advertForm.reset();
+
+    $("advertId").value = "";
+    $("advertImage").required = true;
+
+    $("customAdvertDates").classList.add("hidden");
+
+    $("advertStartDate").required = false;
+    $("advertEndDate").required = false;
+
+    say("advertNote", "");
+  });
+
+  // UPLOAD ADVERTISEMENT BANNER
+
+  async function uploadAdvertBanner(file) {
+    if (!file) return null;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Use a JPG, PNG or WebP banner.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Advert banner must not exceed 5 MB.");
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const path = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { error } = await db.storage
+      .from("advert-banners")
+      .upload(path, file, { upsert: false });
+
+    if (error) throw error;
+
+    return path;
+  }
+
+  // CONVERT CUSTOM DATES TO NIGERIAN TIME
+
+  function getAdvertDates() {
+    const duration = $("advertDuration").value;
+
+    let start;
+    let end;
+
+    if (duration === "custom") {
+      const startDate = $("advertStartDate").value;
+      const endDate = $("advertEndDate").value;
+
+      if (!startDate || !endDate) {
+        throw new Error("Select both campaign dates.");
+      }
+
+      start = new Date(`${startDate}T00:00:00+01:00`);
+      end = new Date(`${endDate}T23:59:59.999+01:00`);
+
+    } else {
+      start = new Date();
+
+      end = new Date(
+        start.getTime() +
+        Number(duration) * 24 * 60 * 60 * 1000
+      );
+    }
+
+    if (
+      Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime()) ||
+      end <= start
+    ) {
+      throw new Error("The campaign end date must be after its start date.");
+    }
+
+    return {
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString()
+    };
+  }
+
+  // SAVE ADVERTISEMENT
+
+  advertForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const saveButton = advertForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    saveButton.disabled = true;
+
+    say("advertNote", "Saving advertisement...");
+
+    try {
+      const id = $("advertId").value;
+
+      const file = $("advertImage").files[0];
+
+      const existingAdvert = id
+        ? allAdvertisements.find(ad => String(ad.id) === id)
+        : null;
+
+      if (id && !existingAdvert) {
+        throw new Error("Could not find the advertisement being edited.");
+      }
+
+      if (!id && !file) {
+        throw new Error("Please upload an advert banner.");
+      }
+
+      let imagePath = existingAdvert?.image_path || null;
+
+      if (file) {
+        imagePath = await uploadAdvertBanner(file);
+      }
+
+      const dates = getAdvertDates();
+
+      const payload = {
+        advertiser_name: $("advertiserName").value.trim(),
+        advert_title: $("advertTitle").value.trim(),
+        image_path: imagePath,
+        destination_url: $("advertLink").value.trim(),
+        placement: $("advertPlacement").value,
+        payment_status: $("advertPayment").value,
+        status: $("advertStatus").value,
+        starts_at: dates.starts_at,
+        ends_at: dates.ends_at,
+        updated_at: new Date().toISOString()
+      };
+
+      if (!payload.advertiser_name || !payload.advert_title) {
+        throw new Error("Enter the advertiser name and advert title.");
+      }
+
+      if (
+        !["http:", "https:"].includes(
+          new URL(payload.destination_url).protocol
+        )
+      ) {
+        throw new Error("Enter a valid HTTP or HTTPS destination link.");
+      }
+
+      if (!id) {
+        payload.created_by = currentAdminId;
+      }
+
+      const result = id
+        ? await db
+            .from("advertising_campaigns")
+            .update(payload)
+            .eq("id", id)
+        : await db
+            .from("advertising_campaigns")
+            .insert(payload);
+
+      if (result.error) throw result.error;
+
+      say("advertNote", "Advertisement saved successfully!");
+
+      advertForm.reset();
+
+      $("advertId").value = "";
+      $("advertImage").required = true;
+
+      $("customAdvertDates").classList.add("hidden");
+
+      $("advertStartDate").required = false;
+      $("advertEndDate").required = false;
+
+      await loadAdvertisements();
+
+    } catch (error) {
+      console.error("Advertisement save error:", error);
+
+      say(
+        "advertNote",
+        "Could not save advertisement: " + error.message
+      );
+
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  // REFRESH ADVERTISEMENTS
+
+  $("refreshAdverts").addEventListener("click", async () => {
+    const button = $("refreshAdverts");
+
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+      await loadAdvertisements();
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh Advertisements ↻";
+    }
+  });
 
   // START ADMIN DASHBOARD
+
   refresh().catch(error => {
     console.error("Admin startup error:", error);
 

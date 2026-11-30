@@ -1,4 +1,372 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About | Phlexi~News</title><link rel="stylesheet" href="styles.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"></head><body><div class="topbar"><div class="container topbar-inner"><span>PHLEXI~NEWS</span><a href="index.html">← Home</a></div></div><header class="header"><div class="container header-inner"><a class="logo" href="index.html"><span class="logo-icon">P<span>~</span></span><span class="logo-word">PHLEXI<span>~</span>NEWS<small>INFORM · INSPIRE · CONNECT</small></span></a></div></header><section class="inner-hero"><div class="container"><span class="eyebrow">OUR STORY</span><h1>About Phlexi~News.</h1><p>A digital publication for useful stories, thoughtful perspectives and the conversations shaping our world.</p></div></section><main class="container prose"><h2>Our mission</h2><p>Phlexi~News aims to help readers stay informed about stories that matter across Nigeria, Africa and the wider world. Our coverage includes current affairs, entertainment, sports, technology, business, education and lifestyle.</p><h2>Our editorial values</h2><p>We value accuracy, clarity, fairness and respect for our readers. We aim to distinguish fact from opinion, correct mistakes transparently and provide context—not just headlines.</p><h2>About this website</h2><p>This is the initial website build. Before launch, add the publisher's details, editorial policy, corrections policy, privacy policy and any required legal information. Publish only original, verified articles and make it clear when a post is sponsored.</p></main><footer><div class="container footer-bottom"><span>© <span id="year"></span> Phlexi~News</span><a href="contact.html">Contact</a></div></footer><script>document.querySelector("#year").textContent=new Date().getFullYear()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>About Us | Phlexi~News</title>
+
+<meta name="description" content="Discover Phlexi~News, a digital publication bringing readers useful stories, current affairs, entertainment, technology, business, sports and more.">
+
+<link rel="stylesheet" href="styles.css">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+.about-content{
+  max-width:950px;
+  margin:0 auto;
+  padding:55px 22px 80px;
+}
+
+.about-content h2{
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  margin:38px 0 14px;
+}
+
+.about-content p{
+  color:#555;
+  line-height:1.9;
+  font-size:15px;
+  margin-bottom:17px;
+}
+
+.about-intro{
+  font-size:17px !important;
+  color:#333 !important;
+}
+
+.about-highlight{
+  background:#171717;
+  color:#fff;
+  padding:30px;
+  margin:35px 0;
+  border-left:5px solid #c49a45;
+}
+
+.about-highlight h2{
+  color:#d4af37;
+  margin-top:0;
+}
+
+.about-highlight p{
+  color:#eee;
+  margin-bottom:0;
+}
+
+.about-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  margin:25px 0;
+}
+
+.about-box{
+  padding:23px;
+  background:#fff;
+  border:1px solid #e8e2d7;
+  border-radius:8px;
+}
+
+.about-box h3{
+  font-family:'Playfair Display',serif;
+  font-size:19px;
+  margin-bottom:10px;
+  color:#171717;
+}
+
+.about-box p{
+  font-size:14px;
+  margin-bottom:0;
+}
+
+.about-cta{
+  background:#f7f3e9;
+  padding:35px 25px;
+  text-align:center;
+  margin-top:45px;
+  border-radius:10px;
+}
+
+.about-cta h2{
+  margin-top:0;
+}
+
+.about-cta a{
+  display:inline-block;
+  background:#c49a45;
+  color:#111;
+  padding:13px 24px;
+  text-decoration:none;
+  font-weight:800;
+  margin-top:12px;
+}
+
+@media(max-width:600px){
+  .about-content{
+    padding:35px 18px 60px;
+  }
+
+  .about-content h2{
+    font-size:24px;
+  }
+
+  .about-highlight{
+    padding:23px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>PHLEXI~NEWS</span>
+    <a href="index.html">← Home</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header-inner">
+
+    <a class="logo" href="index.html">
+      <span class="logo-icon">P<span>~</span></span>
+
+      <span class="logo-word">
+        PHLEXI<span>~</span>NEWS
+        <small>INFORM · INSPIRE · CONNECT</small>
+      </span>
+    </a>
+
+  </div>
+</header>
+
+<section class="inner-hero">
+  <div class="container">
+
+    <span class="eyebrow">GET TO KNOW US</span>
+
+    <h1>About Phlexi~News.</h1>
+
+    <p>
+      Informing minds, sharing perspectives and connecting
+      people through stories that matter.
+    </p>
+
+  </div>
+</section>
+
+<main class="container about-content">
+
+  <h2>Who We Are</h2>
+
+  <p class="about-intro">
+    Phlexi~News is a digital news and information platform
+    created to keep readers informed, engaged and connected
+    with the stories shaping everyday life.
+  </p>
+
+  <p>
+    From important developments in Nigeria to interesting
+    stories across Africa and the rest of the world, we aim
+    to bring information closer to our readers through
+    accessible digital publishing.
+  </p>
+
+  <p>
+    We believe that information should be easy to access,
+    meaningful to understand and valuable to share.
+    That belief is at the heart of everything we are building.
+  </p>
+
+
+  <div class="about-highlight">
+
+    <h2>Our Mission</h2>
+
+    <p>
+      Our mission is to inform, inspire and connect readers
+      through useful news, relevant information and engaging
+      content. We aim to make it easier for people to stay
+      informed about the issues, ideas and developments
+      that matter to them.
+    </p>
+
+  </div>
+
+
+  <h2>Our Vision</h2>
+
+  <p>
+    We envision Phlexi~News as a trusted digital destination
+    where readers can discover valuable information,
+    explore different perspectives and participate in
+    meaningful conversations.
+  </p>
+
+  <p>
+    We want to build more than a news website. We want to
+    create a growing platform where information, creativity
+    and community come together.
+  </p>
+
+
+  <h2>What We Cover</h2>
+
+  <p>
+    Phlexi~News covers a variety of subjects to give readers
+    access to information from different areas of interest.
+  </p>
+
+  <div class="about-grid">
+
+    <div class="about-box">
+      <h3>📰 News & Current Affairs</h3>
+      <p>
+        Important developments, public affairs and stories
+        happening across Nigeria and beyond.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>🎬 Entertainment</h3>
+      <p>
+        Celebrity updates, music, movies, popular culture
+        and interesting entertainment stories.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>⚽ Sports</h3>
+      <p>
+        Sports news, competitions, teams, athletes and
+        memorable sporting moments.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>💻 Technology</h3>
+      <p>
+        Technology developments, digital trends,
+        innovations and useful tech information.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>💼 Business</h3>
+      <p>
+        Business developments, entrepreneurship,
+        finance and economic stories.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>🎓 Education & Lifestyle</h3>
+      <p>
+        Learning opportunities, personal development,
+        lifestyle ideas and everyday inspiration.
+      </p>
+    </div>
+
+  </div>
+
+
+  <h2>Our Editorial Standards</h2>
+
+  <p>
+    We understand that readers deserve information presented
+    responsibly. We aim to approach publishing with accuracy,
+    clarity, fairness and respect.
+  </p>
+
+  <p>
+    Our editorial approach encourages careful review of
+    information, appropriate attribution of sources and
+    a clear distinction between factual reporting and opinion.
+  </p>
+
+  <p>
+    We also recognise the importance of correcting errors
+    when they are identified. Our goal is to continually
+    improve the quality and reliability of the information
+    we share.
+  </p>
+
+
+  <h2>Our Readers and Community</h2>
+
+  <p>
+    Readers are an important part of Phlexi~News.
+    We believe that a digital publication should not only
+    share information but also create opportunities for
+    people to engage with content and one another.
+  </p>
+
+  <p>
+    Through reader accounts, comments, reactions,
+    achievements and other interactive features,
+    we aim to encourage participation and recognise
+    meaningful contributions to our growing community.
+  </p>
+
+
+  <h2>Transparency and Sponsored Content</h2>
+
+  <p>
+    We believe readers should be able to recognise the
+    difference between editorial content and paid promotions.
+    Sponsored articles, advertisements and promotional
+    materials should be clearly identified as such.
+  </p>
+
+  <p>
+    Transparency helps us maintain a respectful relationship
+    with our readers and gives them a clearer understanding
+    of the content they engage with.
+  </p>
+
+
+  <div class="about-cta">
+
+    <h2>Be Part of the Conversation.</h2>
+
+    <p>
+      Stay informed, explore new perspectives and connect
+      with the stories that matter. Thank you for being
+      part of the Phlexi~News community.
+    </p>
+
+    <a href="contact.html">Get in Touch →</a>
+
+  </div>
+
+</main>
+
+
+<footer>
+  <div class="container footer-bottom">
+
+    <span>
+      © <span id="year"></span> Phlexi~News. All rights reserved.
+    </span>
+
+    <a href="contact.html">Contact Us</a>
+
+  </div>
+</footer>
+
+
+<script>
+document.querySelector("#year").textContent =
+  new Date().getFullYear();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="supabase.js"></script>
-<script src="maintenance.js"></script></body></html>
+<script src="maintenance.js"></script>
+
+</body>
+</html>
