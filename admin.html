@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Dashboard | Phlexi~News</title>
-
-<link rel="stylesheet" href="styles.css">
-
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-
-<style>
+<title>Admin Dashboard | Phlexi~News</title><link rel="stylesheet" href="styles.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><style>
 .admin-wrap{max-width:1120px;margin:42px auto;padding:0 22px}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
 .admin-top h1{font:800 2.3rem 'Playfair Display',serif;margin:0}
@@ -127,7 +120,8 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #eee;vertical-align:t
   .analytics-grid{grid-template-columns:1fr}
   .withdrawal-details{grid-template-columns:1fr}
 }
-  /* CONTACT MESSAGE STYLING */
+
+/* CONTACT MESSAGE STYLING */
 .contact-message-item {
   display: block;
   padding: 18px;
@@ -180,465 +174,475 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #eee;vertical-align:t
     width: 100%;
   }
 }
-</style>
-</head>
 
-<body>
+/* ADVERTISEMENT DATE AND TIME */
+.advert-datetime-help {
+  display:block;
+  color:#777;
+  font-size:.82rem;
+  margin:-7px 0 14px;
+}
 
-<div class="topbar">
+.advert-datetime {
+  min-height:48px;
+}
+</style></head><body><div class="topbar">
   <div class="container topbar-inner">
     <span>PHLEXI~NEWS · CONTENT MANAGEMENT</span>
     <a href="index.html">View website ↗</a>
   </div>
-</div>
-
-<div class="admin-wrap">
-
-  <div class="admin-top">
+</div><div class="admin-wrap">  <div class="admin-top">
     <div>
       <span class="eyebrow">PRIVATE EDITORIAL AREA</span>
       <h1>Admin dashboard<span class="gold">.</span></h1>
+    </div><button type="button" id="logoutBtn" class="admin-btn dark hidden">
+  Log out
+</button>
+
+  </div>  <div id="configWarning" class="admin-note hidden">
+    Connect your Supabase project first. Check your project URL and anon key in supabase-config.js.
+  </div>  <!-- ADMIN LOGIN -->  <section id="loginPanel" class="admin-card">
+    <h2>Admin sign in</h2>
+    <p>Sign in using your admin account.</p><form id="loginForm" onsubmit="return false;">
+
+  <label for="loginEmail">Email</label>
+  <input id="loginEmail" type="email" required autocomplete="username">
+
+  <label for="loginPassword">Password</label>
+  <input id="loginPassword" type="password" required autocomplete="current-password">
+
+  <button type="button" class="admin-btn" onclick="adminLogin(event)">
+    Sign in →
+  </button>
+
+</form>
+
+<p id="loginNote" class="form-help" role="status"></p>
+
+  </section>  <!-- ADMIN DASHBOARD -->  <div id="dashboard" class="hidden"><!-- WEBSITE MAINTENANCE -->
+<section class="admin-card" id="maintenanceCard">
+  <h2>Website Status</h2>
+
+  <p id="maintenanceStatus">Checking website status...</p>
+
+  <button type="button" id="maintenanceToggle" class="admin-btn" disabled>
+    Loading...
+  </button>
+
+  <p class="form-help">
+    Control whether visitors can access the public website.
+  </p>
+</section>
+
+<!-- ANALYTICS -->
+<section class="admin-card" id="analyticsSection">
+  <h2>Website Analytics <span class="gold">.</span></h2>
+  <p>Monitor website traffic and article performance.</p>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>TOTAL WEBSITE VIEWS</small>
+      <strong id="totalWebsiteViews">—</strong>
     </div>
 
-    <button type="button" id="logoutBtn" class="admin-btn dark hidden">
-      Log out
+    <div class="analytics-box">
+      <small>TOTAL ARTICLE VIEWS</small>
+      <strong id="totalArticleViews">—</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>REGISTERED READERS</small>
+      <strong id="totalRegisteredReaders">—</strong>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Most viewed articles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Views</th>
+          </tr>
+        </thead>
+        <tbody id="mostViewedRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Least viewed articles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Views</th>
+          </tr>
+        </thead>
+        <tbody id="leastViewedRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <h3>Recent website views</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="recentViewsRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <button type="button" id="refreshAnalytics" class="admin-btn">
+    Refresh analytics
+  </button>
+
+  <p id="analyticsNote" class="form-help"></p>
+</section>
+
+<!-- WEEKLY LEADERBOARD -->
+<section class="admin-card">
+  <h2>Weekly reader leaderboard</h2>
+  <p>Recognise your most active readers.</p>
+
+  <h3>Top viewers</h3>
+  <div id="topViewerRows" class="admin-list"></div>
+
+  <h3>Most engaged readers</h3>
+  <div id="mostEngagedRows" class="admin-list"></div>
+
+  <button type="button" id="awardWeeklyBtn" class="admin-btn">
+    Award weekly winners
+  </button>
+
+  <p id="weeklyNote" class="form-help"></p>
+</section>
+
+<!-- WITHDRAWALS -->
+<section class="admin-card" id="withdrawalsSection">
+  <h2>Reader withdrawals</h2>
+  <p>Review, approve, reject and mark reader withdrawals as paid.</p>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>PENDING</small>
+      <strong id="pendingWithdrawalCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>APPROVED</small>
+      <strong id="approvedWithdrawalCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>PAID</small>
+      <strong id="paidWithdrawalCount">0</strong>
+    </div>
+  </div>
+
+  <button type="button" id="refreshWithdrawals" class="admin-btn">
+    Refresh withdrawals
+  </button>
+
+  <p id="withdrawalNote" class="form-help"></p>
+
+  <div id="withdrawalList" class="admin-list"></div>
+</section>
+
+<!-- READERS -->
+<section class="admin-card">
+  <h2>Reader management</h2>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>TOTAL READERS</small>
+      <strong id="readerCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>ADMINS</small>
+      <strong id="adminCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>NORMAL READERS</small>
+      <strong id="normalReaderCount">0</strong>
+    </div>
+  </div>
+
+  <input
+    type="search"
+    id="readerSearch"
+    class="reader-search"
+    placeholder="Search readers by name or email..."
+  >
+
+  <p id="readerNote" class="form-help"></p>
+
+  <div id="readerList" class="admin-list"></div>
+</section>
+
+<!-- NEWSROOM -->
+<section class="admin-card" id="newsroomSection">
+  <h2>Automated newsroom</h2>
+  <p class="section-intro">
+    Manage RSS sources and review collected stories before they become article drafts.
+  </p>
+
+  <div class="admin-note">
+    New sources are added inactive. Collection is for editorial review only.
+    Automatic publishing is disabled for every source. Record permission and
+    licensing details before activating a source.
+  </div>
+
+  <h3>Add RSS source</h3>
+
+  <form id="newsSourceForm">
+    <label for="newsSourceName">Source name</label>
+    <input
+      id="newsSourceName"
+      type="text"
+      placeholder="e.g. News source"
+      required
+    >
+
+    <label for="newsSourceUrl">RSS feed URL</label>
+    <input
+      id="newsSourceUrl"
+      type="url"
+      placeholder="https://example.com/feed.xml"
+      required
+    >
+
+    <label for="newsSourcePermission">Permission / licensing notes</label>
+    <textarea
+      id="newsSourcePermission"
+      placeholder="Record the source's permission, licence or terms for using its RSS metadata."
+      required
+    ></textarea>
+
+    <div class="admin-actions">
+      <button type="submit" class="admin-btn">Add source</button>
+      <button type="button" id="resetNewsSource" class="admin-btn light">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <p id="newsSourceNote" class="form-help"></p>
+
+  <div class="admin-actions">
+    <button type="button" id="refreshNewsSources" class="admin-btn dark">
+      Refresh sources
     </button>
   </div>
 
-  <div id="configWarning" class="admin-note hidden">
-    Connect your Supabase project first. Check your project URL and anon key in supabase-config.js.
+  <h3>RSS sources</h3>
+  <div id="newsSourceList" class="admin-list"></div>
+
+  <hr>
+
+  <h3>Collected stories for review</h3>
+
+  <button type="button" id="refreshNewsItems" class="admin-btn dark">
+    Refresh collected stories
+  </button>
+
+  <p id="newsroomNote" class="form-help"></p>
+
+  <div id="newsItemList" class="admin-list"></div>
+</section>
+
+<!-- ADVERTISING -->
+<section class="admin-card" id="advertisingSection">
+  <h2>Advertising management</h2>
+
+  <div class="analytics-grid">
+    <div class="analytics-box">
+      <small>ACTIVE ADS</small>
+      <strong id="activeAdCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>EXPIRED ADS</small>
+      <strong id="expiredAdCount">0</strong>
+    </div>
+
+    <div class="analytics-box">
+      <small>TOTAL AD CLICKS</small>
+      <strong id="totalAdClicks">0</strong>
+    </div>
   </div>
 
-  <!-- ADMIN LOGIN -->
-  <section id="loginPanel" class="admin-card">
-    <h2>Admin sign in</h2>
-    <p>Sign in using your admin account.</p>
+  <form id="advertForm">
+    <input type="hidden" id="advertId">
 
-    <form id="loginForm" onsubmit="return false;">
+    <label for="advertiserName">Advertiser name</label>
+    <input id="advertiserName" type="text" required>
 
-      <label for="loginEmail">Email</label>
-      <input id="loginEmail" type="email" required autocomplete="username">
+    <label for="advertTitle">Advert title</label>
+    <input id="advertTitle" type="text" required>
 
-      <label for="loginPassword">Password</label>
-      <input id="loginPassword" type="password" required autocomplete="current-password">
+    <label for="advertImage">Advert image</label>
+    <input id="advertImage" type="file" accept="image/*">
 
-      <button type="button" class="admin-btn" onclick="adminLogin(event)">
-        Sign in →
-      </button>
+    <label for="advertLink">Destination link</label>
+    <input id="advertLink" type="url" required>
 
-    </form>
+    <label for="advertPlacement">Placement</label>
+    <select id="advertPlacement" required>
+      <option value="all">All pages</option>
+      <option value="homepage">Homepage</option>
+      <option value="articles">Article pages</option>
+      <option value="sidebar">Sidebar</option>
+      <option value="footer">Footer</option>
+    </select>
 
-    <p id="loginNote" class="form-help" role="status"></p>
-  </section>
+    <label for="advertDuration">Duration</label>
+    <select id="advertDuration">
+      <option value="7">7 days</option>
+      <option value="14">14 days</option>
+      <option value="30">30 days</option>
+      <option value="custom">Custom dates and times</option>
+    </select>
 
-  <!-- ADMIN DASHBOARD -->
-  <div id="dashboard" class="hidden">
+    <div id="customAdvertDates" class="hidden">
 
-    <!-- WEBSITE MAINTENANCE -->
-    <section class="admin-card" id="maintenanceCard">
-      <h2>Website Status</h2>
-
-      <p id="maintenanceStatus">Checking website status...</p>
-
-      <button type="button" id="maintenanceToggle" class="admin-btn" disabled>
-        Loading...
-      </button>
-
-      <p class="form-help">
-        Control whether visitors can access the public website.
-      </p>
-    </section>
-
-    <!-- ANALYTICS -->
-    <section class="admin-card" id="analyticsSection">
-      <h2>Website Analytics <span class="gold">.</span></h2>
-      <p>Monitor website traffic and article performance.</p>
-
-      <div class="analytics-grid">
-        <div class="analytics-box">
-          <small>TOTAL WEBSITE VIEWS</small>
-          <strong id="totalWebsiteViews">—</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>TOTAL ARTICLE VIEWS</small>
-          <strong id="totalArticleViews">—</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>REGISTERED READERS</small>
-          <strong id="totalRegisteredReaders">—</strong>
-        </div>
-      </div>
-
-      <div class="analytics-section">
-        <h3>Most viewed articles</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Article</th>
-                <th>Views</th>
-              </tr>
-            </thead>
-            <tbody id="mostViewedRows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="analytics-section">
-        <h3>Least viewed articles</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Article</th>
-                <th>Views</th>
-              </tr>
-            </thead>
-            <tbody id="leastViewedRows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="analytics-section">
-        <h3>Recent website views</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Page</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody id="recentViewsRows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <button type="button" id="refreshAnalytics" class="admin-btn">
-        Refresh analytics
-      </button>
-
-      <p id="analyticsNote" class="form-help"></p>
-    </section>
-
-    <!-- WEEKLY LEADERBOARD -->
-    <section class="admin-card">
-      <h2>Weekly reader leaderboard</h2>
-      <p>Recognise your most active readers.</p>
-
-      <h3>Top viewers</h3>
-      <div id="topViewerRows" class="admin-list"></div>
-
-      <h3>Most engaged readers</h3>
-      <div id="mostEngagedRows" class="admin-list"></div>
-
-      <button type="button" id="awardWeeklyBtn" class="admin-btn">
-        Award weekly winners
-      </button>
-
-      <p id="weeklyNote" class="form-help"></p>
-    </section>
-
-    <!-- WITHDRAWALS -->
-    <section class="admin-card" id="withdrawalsSection">
-      <h2>Reader withdrawals</h2>
-      <p>Review, approve, reject and mark reader withdrawals as paid.</p>
-
-      <div class="analytics-grid">
-        <div class="analytics-box">
-          <small>PENDING</small>
-          <strong id="pendingWithdrawalCount">0</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>APPROVED</small>
-          <strong id="approvedWithdrawalCount">0</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>PAID</small>
-          <strong id="paidWithdrawalCount">0</strong>
-        </div>
-      </div>
-
-      <button type="button" id="refreshWithdrawals" class="admin-btn">
-        Refresh withdrawals
-      </button>
-
-      <p id="withdrawalNote" class="form-help"></p>
-
-      <div id="withdrawalList" class="admin-list"></div>
-    </section>
-
-    <!-- READERS -->
-    <section class="admin-card">
-      <h2>Reader management</h2>
-
-      <div class="analytics-grid">
-        <div class="analytics-box">
-          <small>TOTAL READERS</small>
-          <strong id="readerCount">0</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>ADMINS</small>
-          <strong id="adminCount">0</strong>
-        </div>
-
-        <div class="analytics-box">
-          <small>NORMAL READERS</small>
-          <strong id="normalReaderCount">0</strong>
-        </div>
-      </div>
-
+      <label for="advertStartDate">Start date and time</label>
       <input
-        type="search"
-        id="readerSearch"
-        class="reader-search"
-        placeholder="Search readers by name or email..."
+        id="advertStartDate"
+        class="advert-datetime"
+        type="datetime-local"
+        step="60"
       >
+      <small class="advert-datetime-help">
+        Choose when this advertisement should begin displaying.
+      </small>
 
-      <p id="readerNote" class="form-help"></p>
+      <label for="advertEndDate">End date and time</label>
+      <input
+        id="advertEndDate"
+        class="advert-datetime"
+        type="datetime-local"
+        step="60"
+      >
+      <small class="advert-datetime-help">
+        Choose when this advertisement should stop displaying.
+      </small>
 
-      <div id="readerList" class="admin-list"></div>
-    </section>
+    </div>
 
-    <!-- NEWSROOM -->
-    <section class="admin-card" id="newsroomSection">
-      <h2>Automated newsroom</h2>
-      <p class="section-intro">
-        Manage RSS sources and review collected stories before they become article drafts.
-      </p>
+    <label for="advertPayment">Payment status</label>
+    <select id="advertPayment">
+      <option value="pending">Pending</option>
+      <option value="paid">Paid</option>
+    </select>
 
-      <div class="admin-note">
-        New sources are added inactive. Collection is for editorial review only.
-        Automatic publishing is disabled for every source. Record permission and
-        licensing details before activating a source.
-      </div>
+    <label for="advertStatus">Advert status</label>
+    <select id="advertStatus">
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
 
-      <h3>Add RSS source</h3>
-
-      <form id="newsSourceForm">
-        <label for="newsSourceName">Source name</label>
-        <input
-          id="newsSourceName"
-          type="text"
-          placeholder="e.g. News source"
-          required
-        >
-
-        <label for="newsSourceUrl">RSS feed URL</label>
-        <input
-          id="newsSourceUrl"
-          type="url"
-          placeholder="https://example.com/feed.xml"
-          required
-        >
-
-        <label for="newsSourcePermission">Permission / licensing notes</label>
-        <textarea
-          id="newsSourcePermission"
-          placeholder="Record the source's permission, licence or terms for using its RSS metadata."
-          required
-        ></textarea>
-
-        <div class="admin-actions">
-          <button type="submit" class="admin-btn">Add source</button>
-          <button type="button" id="resetNewsSource" class="admin-btn light">
-            Reset
-          </button>
-        </div>
-      </form>
-
-      <p id="newsSourceNote" class="form-help"></p>
-
-      <div class="admin-actions">
-        <button type="button" id="refreshNewsSources" class="admin-btn dark">
-          Refresh sources
-        </button>
-      </div>
-
-      <h3>RSS sources</h3>
-      <div id="newsSourceList" class="admin-list"></div>
-
-      <hr>
-
-      <h3>Collected stories for review</h3>
-
-      <button type="button" id="refreshNewsItems" class="admin-btn dark">
-        Refresh collected stories
+    <div class="admin-actions">
+      <button type="submit" class="admin-btn">Save advert</button>
+      <button type="button" id="resetAdvertForm" class="admin-btn light">
+        Reset form
       </button>
+    </div>
+  </form>
 
-      <p id="newsroomNote" class="form-help"></p>
+  <p id="advertNote" class="form-help"></p>
 
-      <div id="newsItemList" class="admin-list"></div>
-    </section>
+  <button type="button" id="refreshAdverts" class="admin-btn dark">
+    Refresh adverts
+  </button>
 
-    <!-- ADVERTISING -->
-    <section class="admin-card" id="advertisingSection">
-      <h2>Advertising management</h2>
+  <div id="advertList" class="admin-list"></div>
+</section>
 
-      <div class="analytics-grid">
-        <div class="analytics-box">
-          <small>ACTIVE ADS</small>
-          <strong id="activeAdCount">0</strong>
-        </div>
+<!-- ARTICLE EDITOR -->
+<section class="admin-card">
+  <h2 id="editorHeading">Create article</h2>
 
-        <div class="analytics-box">
-          <small>EXPIRED ADS</small>
-          <strong id="expiredAdCount">0</strong>
-        </div>
+  <form id="articleForm">
+    <input type="hidden" id="articleId">
 
-        <div class="analytics-box">
-          <small>TOTAL AD CLICKS</small>
-          <strong id="totalAdClicks">0</strong>
-        </div>
-      </div>
+    <label for="title">Article title</label>
+    <input id="title" type="text" required>
 
-      <form id="advertForm">
-        <input type="hidden" id="advertId">
+    <label for="category">Category</label>
+    <select id="category" required>
+      <option value="News">News</option>
+      <option value="Politics">Politics</option>
+      <option value="Business">Business</option>
+      <option value="Technology">Technology</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Sports">Sports</option>
+      <option value="Lifestyle">Lifestyle</option>
+      <option value="Education">Education</option>
+      <option value="General">General</option>
+    </select>
 
-        <label for="advertiserName">Advertiser name</label>
-        <input id="advertiserName" type="text" required>
+    <label for="excerpt">Article excerpt</label>
+    <textarea id="excerpt" required></textarea>
 
-        <label for="advertTitle">Advert title</label>
-        <input id="advertTitle" type="text" required>
+    <label for="body">Article body</label>
+    <textarea id="body" required></textarea>
 
-        <label for="advertImage">Advert image</label>
-        <input id="advertImage" type="file" accept="image/*">
+    <label for="author">Author</label>
+    <input id="author" type="text" value="Phlexi~News Desk">
 
-        <label for="advertLink">Destination link</label>
-        <input id="advertLink" type="url" required>
+    <label for="imageFile">Upload image</label>
+    <input id="imageFile" type="file" accept="image/*">
 
-        <label for="advertPlacement">Placement</label>
-        <select id="advertPlacement" required>
-          <option value="homepage">Homepage</option>
-          <option value="article">Article page</option>
-          <option value="sidebar">Sidebar</option>
-          <option value="footer">Footer</option>
-        </select>
+    <p id="imageNote" class="form-help"></p>
 
-        <label for="advertDuration">Duration</label>
-        <select id="advertDuration">
-          <option value="7">7 days</option>
-          <option value="14">14 days</option>
-          <option value="30">30 days</option>
-          <option value="custom">Custom dates</option>
-        </select>
+    <label for="imageUrl">Image URL (optional)</label>
+    <input id="imageUrl" type="url">
 
-        <div id="customAdvertDates" class="hidden">
-          <label for="advertStartDate">Start date</label>
-          <input id="advertStartDate" type="date">
+    <label for="status">Article status</label>
+    <select id="status">
+      <option value="draft">Draft</option>
+      <option value="published">Published</option>
+    </select>
 
-          <label for="advertEndDate">End date</label>
-          <input id="advertEndDate" type="date">
-        </div>
+    <button type="submit" class="admin-btn">Save article</button>
+    <button type="button" id="resetForm" class="admin-btn light">
+      Clear form
+    </button>
+  </form>
 
-        <label for="advertPayment">Payment status</label>
-        <select id="advertPayment">
-          <option value="pending">Pending</option>
-          <option value="paid">Paid</option>
-        </select>
+  <p id="saveNote" class="form-help"></p>
 
-        <label for="advertStatus">Advert status</label>
-        <select id="advertStatus">
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
+  <h3>Existing articles</h3>
+  <div id="articleList" class="admin-list"></div>
+</section>
 
-        <div class="admin-actions">
-          <button type="submit" class="admin-btn">Save advert</button>
-          <button type="button" id="resetAdvertForm" class="admin-btn light">
-            Reset form
-          </button>
-        </div>
-      </form>
+<!-- NEWSLETTER -->
+<section class="admin-card">
+  <h2>Newsletter subscribers</h2>
 
-      <p id="advertNote" class="form-help"></p>
-
-      <button type="button" id="refreshAdverts" class="admin-btn dark">
-        Refresh adverts
-      </button>
-
-      <div id="advertList" class="admin-list"></div>
-    </section>
-
-    <!-- ARTICLE EDITOR -->
-    <section class="admin-card">
-      <h2 id="editorHeading">Create article</h2>
-
-      <form id="articleForm">
-        <input type="hidden" id="articleId">
-
-        <label for="title">Article title</label>
-        <input id="title" type="text" required>
-
-        <label for="category">Category</label>
-        <select id="category" required>
-          <option value="News">News</option>
-          <option value="Politics">Politics</option>
-          <option value="Business">Business</option>
-          <option value="Technology">Technology</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Sports">Sports</option>
-          <option value="Lifestyle">Lifestyle</option>
-          <option value="Education">Education</option>
-          <option value="General">General</option>
-        </select>
-
-        <label for="excerpt">Article excerpt</label>
-        <textarea id="excerpt" required></textarea>
-
-        <label for="body">Article body</label>
-        <textarea id="body" required></textarea>
-
-        <label for="author">Author</label>
-        <input id="author" type="text" value="Phlexi~News Desk">
-
-        <label for="imageFile">Upload image</label>
-        <input id="imageFile" type="file" accept="image/*">
-
-        <p id="imageNote" class="form-help"></p>
-
-        <label for="imageUrl">Image URL (optional)</label>
-        <input id="imageUrl" type="url">
-
-        <label for="status">Article status</label>
-        <select id="status">
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-        </select>
-
-        <button type="submit" class="admin-btn">Save article</button>
-        <button type="button" id="resetForm" class="admin-btn light">
-          Clear form
-        </button>
-      </form>
-
-      <p id="saveNote" class="form-help"></p>
-
-      <h3>Existing articles</h3>
-      <div id="articleList" class="admin-list"></div>
-    </section>
-
-    <!-- NEWSLETTER -->
-    <section class="admin-card">
-      <h2>Newsletter subscribers</h2>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>Date subscribed</th>
-            </tr>
-          </thead>
-          <tbody id="subscriberRows"></tbody>
-        </table>
-      </div>
-    </section>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Date subscribed</th>
+        </tr>
+      </thead>
+      <tbody id="subscriberRows"></tbody>
+    </table>
+  </div>
+</section>
 
 <!-- CONTACT MESSAGES -->
 <section class="admin-card" id="contactMessagesSection">
@@ -657,12 +661,5 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #eee;vertical-align:t
 </section>
 
   </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase.js"></script>
-<script src="admin.js"></script>
-
-</body>
+</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><script src="admin.js"></script></body>
 </html>

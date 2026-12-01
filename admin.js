@@ -1486,8 +1486,13 @@
     }
 
     $("totalArticleViews").textContent = count || 0;
-    $("totalWebsiteViews").textContent = "Not tracked yet";
+    const { count: websiteViews, error: websiteViewsError } = await db
+  .from("website_views")
+  .select("id", { count: "exact", head: true });
 
+$("totalWebsiteViews").textContent = websiteViewsError
+  ? "Not available"
+  : (websiteViews || 0).toLocaleString();
     const { data: stats, error: statsError } =
       await db.rpc("get_admin_article_stats");
 
@@ -1952,32 +1957,48 @@
   }
 
   // EDIT ADVERTISEMENT
-  function editAdvertisement(advert) {
-    $("advertId").value = advert.id;
-    $("advertiserName").value = advert.advertiser_name;
-    $("advertTitle").value = advert.advert_title;
-    $("advertLink").value = advert.destination_url;
-    $("advertPlacement").value = advert.placement;
-    $("advertPayment").value = advert.payment_status;
-    $("advertStatus").value = advert.status;
+function editAdvertisement(advert) {
+$("advertId").value = advert.id;
+$("advertiserName").value = advert.advertiser_name;
+$("advertTitle").value = advert.advert_title;
+$("advertLink").value = advert.destination_url;
+$("advertPlacement").value = advert.placement;
+$("advertPayment").value = advert.payment_status;
+$("advertStatus").value = advert.status;
 
-    $("advertImage").required = false;
+$("advertImage").required = false;
 
-    $("advertDuration").value = "custom";
+$("advertDuration").value = "custom";
 
-    $("customAdvertDates").classList.remove("hidden");
+$("customAdvertDates").classList.remove("hidden");
 
-    $("advertStartDate").value =
-      advert.starts_at.substring(0, 10);
+// Convert saved UTC dates to Nigeria time (UTC+1)
+const startDate = new Date(advert.starts_at);
+const endDate = new Date(advert.ends_at);
 
-    $("advertEndDate").value =
-      advert.ends_at.substring(0, 10);
+const toNigeriaDateTime = date => {
+const nigeriaTime = new Date(
+date.getTime() + 60 * 60 * 1000
+);
 
-    $("advertNote").textContent =
-      "Editing advertisement. Leave the image empty to keep the current banner.";
+return nigeriaTime.toISOString().slice(0, 16);
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+};
+
+$("advertStartDate").value =
+toNigeriaDateTime(startDate);
+
+$("advertEndDate").value =
+toNigeriaDateTime(endDate);
+
+$("advertStartDate").required = true;
+$("advertEndDate").required = true;
+
+$("advertNote").textContent =
+"Editing advertisement. Leave the image empty to keep the current banner.";
+
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
   // ADVERTISEMENT FORM AND BANNER UPLOAD
 
@@ -2042,47 +2063,49 @@
     return path;
   }
 
-  // CONVERT CUSTOM DATES TO NIGERIAN TIME
+  // CONVERT ADVERTISEMENT DATE AND TIME TO NIGERIAN TIME
 
-  function getAdvertDates() {
-    const duration = $("advertDuration").value;
+function getAdvertDates() {
+const duration = $("advertDuration").value;
 
-    let start;
-    let end;
+let start;
+let end;
 
-    if (duration === "custom") {
-      const startDate = $("advertStartDate").value;
-      const endDate = $("advertEndDate").value;
+if (duration === "custom") {
+const startDateTime = $("advertStartDate").value;
+const endDateTime = $("advertEndDate").value;
 
-      if (!startDate || !endDate) {
-        throw new Error("Select both campaign dates.");
-      }
+if (!startDateTime || !endDateTime) {
+  throw new Error("Select both campaign start and end dates and times.");
+}
 
-      start = new Date(`${startDate}T00:00:00+01:00`);
-      end = new Date(`${endDate}T23:59:59.999+01:00`);
+// datetime-local values are interpreted as Nigeria local time (UTC+1).
+start = new Date(`${startDateTime}:00+01:00`);
+end = new Date(`${endDateTime}:00+01:00`);
 
-    } else {
-      start = new Date();
+} else {
+start = new Date();
 
-      end = new Date(
-        start.getTime() +
-        Number(duration) * 24 * 60 * 60 * 1000
-      );
-    }
+end = new Date(
+  start.getTime() +
+  Number(duration) * 24 * 60 * 60 * 1000
+);
 
-    if (
-      Number.isNaN(start.getTime()) ||
-      Number.isNaN(end.getTime()) ||
-      end <= start
-    ) {
-      throw new Error("The campaign end date must be after its start date.");
-    }
+}
 
-    return {
-      starts_at: start.toISOString(),
-      ends_at: end.toISOString()
-    };
-  }
+if (
+Number.isNaN(start.getTime()) ||
+Number.isNaN(end.getTime()) ||
+end <= start
+) {
+throw new Error("The campaign end date and time must be after its start date and time.");
+}
+
+return {
+starts_at: start.toISOString(),
+ends_at: end.toISOString()
+};
+}
 
   // SAVE ADVERTISEMENT
 

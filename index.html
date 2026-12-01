@@ -1,4 +1,5 @@
 <!doctype html>
+
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -10,44 +11,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-</head>
-
-<body>
-
-<div class="topbar">
+</head><body><div class="topbar">
   <div class="container topbar-inner">
     <span id="date"></span>
     <span class="top-tag">NEWS THAT MATTERS</span>
     <a href="#newsletter">Newsletter ↗</a>
   </div>
-</div>
+</div><header class="header">
+  <div class="container header-inner"><a class="logo" href="index.html">
+  <span class="logo-icon">P<span>~</span></span>
+  <span class="logo-word">PHLEXI<span>~</span>NEWS
+    <small>INFORM · INSPIRE · CONNECT</small>
+  </span>
+</a>
 
-<header class="header">
-  <div class="container header-inner">
+<button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
 
-    <a class="logo" href="index.html">
-      <span class="logo-icon">P<span>~</span></span>
-      <span class="logo-word">PHLEXI<span>~</span>NEWS
-        <small>INFORM · INSPIRE · CONNECT</small>
-      </span>
-    </a>
+<nav id="nav">
+  <a class="active" href="index.html">Home</a>
+  <a href="#latest">Latest</a>
+  <a href="#categories">Categories</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="auth.html" id="desktopAccountLink">Login / Sign Up</a>
+</nav>
 
-    <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+<a class="subscribe-btn" href="#newsletter">Subscribe <span>→</span></a>
 
-    <nav id="nav">
-      <a class="active" href="index.html">Home</a>
-      <a href="#latest">Latest</a>
-      <a href="#categories">Categories</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="auth.html" id="desktopAccountLink">Login / Sign Up</a>
-    </nav>
-
-    <a class="subscribe-btn" href="#newsletter">Subscribe <span>→</span></a>
-
-  </div>
-
-  <div class="mobile-nav" id="mobileNav">
+  </div>  <div class="mobile-nav" id="mobileNav">
     <a href="index.html">Home</a>
     <a href="#latest">Latest</a>
     <a href="#categories">Categories</a>
@@ -55,112 +46,92 @@
     <a href="contact.html">Contact</a>
     <a href="auth.html" id="mobileAccountLink">Login / Sign Up</a>
   </div>
-</header>
-
-<main>
-
-<section class="container hero">
-
-  <div class="eyebrow">
+</header><main><section class="container hero">  <div class="eyebrow">
     <span class="gold-dot"></span>
     THE DAILY BRIEFING
     <span class="rule"></span>
     <span class="quiet">YOUR WINDOW TO THE WORLD</span>
+  </div>  <div class="hero-layout"><article class="lead">
+
+  <div class="lead-photo">
+    <span class="photo-label">WELCOME TO PHLEXI~NEWS</span>
   </div>
 
-  <div class="hero-layout">
+  <div class="lead-content">
 
-    <article class="lead">
+    <div class="story-meta">
+      <span class="tag">FEATURE</span>
+      <span>•</span>
+      <span>INTRODUCTION</span>
+    </div>
 
-      <div class="lead-photo">
-        <span class="photo-label">WELCOME TO PHLEXI~NEWS</span>
-      </div>
+    <h1>News that matters.<br><i>Stories worth your time.</i></h1>
 
-      <div class="lead-content">
+    <p>
+      Discover the stories, ideas and conversations shaping Nigeria,
+      Africa and the world—with a clear, reader-first perspective.
+    </p>
 
-        <div class="story-meta">
-          <span class="tag">FEATURE</span>
-          <span>•</span>
-          <span>INTRODUCTION</span>
-        </div>
-
-        <h1>News that matters.<br><i>Stories worth your time.</i></h1>
-
-        <p>
-          Discover the stories, ideas and conversations shaping Nigeria,
-          Africa and the world—with a clear, reader-first perspective.
-        </p>
-
-        <a class="underline-link" href="#latest">
-          Explore our latest stories <span>↗</span>
-        </a>
-
-      </div>
-    </article>
-
-    <aside class="spotlight">
-
-      <div class="spot-heading">
-        IN THE SPOTLIGHT <span></span>
-      </div>
-
-      <div class="spot-card">
-        <div class="spot-img spot-one"></div>
-        <div>
-          <span class="tag">ENTERTAINMENT</span>
-          <h3>Culture, creativity and the voices moving the conversation</h3>
-          <small>Featured topic · 4 min read</small>
-        </div>
-      </div>
-
-      <div class="spot-card">
-        <div class="spot-img spot-two"></div>
-        <div>
-          <span class="tag">TECHNOLOGY</span>
-          <h3>New ideas shaping the way we connect and create</h3>
-          <small>Featured topic · 5 min read</small>
-        </div>
-      </div>
-
-      <div class="spot-card">
-        <div class="spot-img spot-three"></div>
-        <div>
-          <span class="tag">BUSINESS</span>
-          <h3>Fresh perspectives for entrepreneurs and everyday readers</h3>
-          <small>Featured topic · 3 min read</small>
-        </div>
-      </div>
-
-    </aside>
+    <a class="underline-link" href="#latest">
+      Explore our latest stories <span>↗</span>
+    </a>
 
   </div>
-</section>
+</article>
 
-<div class="ticker">
+<aside class="spotlight">
+
+  <div class="spot-heading">
+    IN THE SPOTLIGHT <span></span>
+  </div>
+
+  <div class="spot-card">
+    <div class="spot-img spot-one"></div>
+    <div>
+      <span class="tag">ENTERTAINMENT</span>
+      <h3>Culture, creativity and the voices moving the conversation</h3>
+      <small>Featured topic · 4 min read</small>
+    </div>
+  </div>
+
+  <div class="spot-card">
+    <div class="spot-img spot-two"></div>
+    <div>
+      <span class="tag">TECHNOLOGY</span>
+      <h3>New ideas shaping the way we connect and create</h3>
+      <small>Featured topic · 5 min read</small>
+    </div>
+  </div>
+
+  <div class="spot-card">
+    <div class="spot-img spot-three"></div>
+    <div>
+      <span class="tag">BUSINESS</span>
+      <h3>Fresh perspectives for entrepreneurs and everyday readers</h3>
+      <small>Featured topic · 3 min read</small>
+    </div>
+  </div>
+
+</aside>
+
+  </div>
+</section><div class="ticker">
   <div class="container ticker-inner">
     <strong><span class="gold-dot"></span> NEWS DESK</strong>
     <p>Follow developing stories and important updates from Nigeria and beyond.</p>
     <a href="#latest">Browse updates →</a>
   </div>
+</div><section class="container latest" id="latest">  <div class="section-head"><div>
+  <span class="eyebrow">STAY INFORMED</span>
+  <h2>Latest stories<span class="gold">.</span></h2>
 </div>
 
-<section class="container latest" id="latest">
+<label class="search">
+  <span>⌕</span>
+  <input id="search" type="search" placeholder="Search stories…" aria-label="Search stories">
+</label>
 
-  <div class="section-head">
-
-    <div>
-      <span class="eyebrow">STAY INFORMED</span>
-      <h2>Latest stories<span class="gold">.</span></h2>
-    </div>
-
-    <label class="search">
-      <span>⌕</span>
-      <input id="search" type="search" placeholder="Search stories…" aria-label="Search stories">
-    </label>
-
-  </div>
-
-  <div class="filters" id="categories">
+  </div>  <div class="filters" id="categories">
     <button class="filter active" data-cat="All">All stories</button>
     <button class="filter" data-cat="Politics">Politics</button>
     <button class="filter" data-cat="Entertainment">Entertainment</button>
@@ -169,93 +140,58 @@
     <button class="filter" data-cat="Business">Business</button>
     <button class="filter" data-cat="Lifestyle">Lifestyle</button>
     <button class="filter" data-cat="Education">Education</button>
-  </div>
-
-  <div class="story-grid" id="storyGrid"></div>
-
-  <p id="empty" class="empty" hidden>
+  </div>  <div class="story-grid" id="storyGrid"></div>  <p id="empty" class="empty" hidden>
     No stories found for that search. Try another keyword.
-  </p>
-
-  <div class="grid-note">
+  </p>  <div class="grid-note">
     Independent stories. Clear context. Reporting you can trust.
+  </div></section><section class="newsletter" id="newsletter">  <div class="container newsletter-inner"><div>
+  <span class="eyebrow light">THE PHLEXI~NEWS BRIEFING</span>
+  <h2>Good stories.<br><i>Delivered to you.</i></h2>
+  <p>
+    Subscribe for headlines and stories worth your time.
+    A calm, useful update—no noise.
+  </p>
+</div>
+
+<form id="newsletterForm">
+
+  <label for="email">Email address</label>
+
+  <div class="email-row">
+    <input type="email" id="email" placeholder="you@example.com" required>
+    <button>Subscribe ↗</button>
   </div>
 
-</section>
+  <small id="newsletterNote">
+    Get the latest stories and updates from Phlexi~News.
+  </small>
 
-<section class="newsletter" id="newsletter">
-
-  <div class="container newsletter-inner">
-
-    <div>
-      <span class="eyebrow light">THE PHLEXI~NEWS BRIEFING</span>
-      <h2>Good stories.<br><i>Delivered to you.</i></h2>
-      <p>
-        Subscribe for headlines and stories worth your time.
-        A calm, useful update—no noise.
-      </p>
-    </div>
-
-    <form id="newsletterForm">
-
-      <label for="email">Email address</label>
-
-      <div class="email-row">
-        <input type="email" id="email" placeholder="you@example.com" required>
-        <button>Subscribe ↗</button>
-      </div>
-
-      <small id="newsletterNote">
-        Get the latest stories and updates from Phlexi~News.
-      </small>
-
-    </form>
+</form>
 
   </div>
-</section>
+</section></main><footer>  <div class="container footer-main"><a class="logo footer-logo" href="index.html">
+  <span class="logo-icon">P<span>~</span></span>
+  <span class="logo-word">PHLEXI<span>~</span>NEWS
+    <small>INFORM · INSPIRE · CONNECT</small>
+  </span>
+</a>
 
-</main>
+<p>
+  Curiosity. Context. Credible stories.<br>
+  A clearer view of what's happening.
+</p>
 
-<footer>
+<div class="footer-links">
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="#newsletter">Newsletter</a>
+  <a href="auth.html" id="footerAccountLink">Login / Sign Up</a>
+</div>
 
-  <div class="container footer-main">
-
-    <a class="logo footer-logo" href="index.html">
-      <span class="logo-icon">P<span>~</span></span>
-      <span class="logo-word">PHLEXI<span>~</span>NEWS
-        <small>INFORM · INSPIRE · CONNECT</small>
-      </span>
-    </a>
-
-    <p>
-      Curiosity. Context. Credible stories.<br>
-      A clearer view of what's happening.
-    </p>
-
-    <div class="footer-links">
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="#newsletter">Newsletter</a>
-      <a href="auth.html" id="footerAccountLink">Login / Sign Up</a>
-    </div>
-
-  </div>
-
-  <div class="container footer-bottom">
+  </div>  <div class="container footer-bottom">
     <span>© <span id="year"></span> Phlexi~News. All rights reserved.</span>
     <span>Built for readers everywhere.</span>
-  </div>
-
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase.js"></script>
-<script src="maintenance.js"></script>
-<script src="script.js"></script>
-<script src="advertisements.js"></script>
-
-<script>
+  </div></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase.js"></script><!-- WEBSITE-WIDE VISIT TRACKING --><script src="website-tracking.js"></script><script src="maintenance.js"></script><script src="script.js"></script><script src="advertisements.js"></script><script>
 (() => {
 
   const accountLinks = [
@@ -335,33 +271,21 @@
   });
 
 })();
-</script>
+</script><!-- PHLEXI~NEWS ADVERTISEMENT POPUP --><div id="advertPopup" class="advert-popup hidden" aria-hidden="true">  <div class="advert-popup-content"><button
+  type="button"
+  id="closeAdvert"
+  class="advert-close"
+  aria-label="Close advertisement">
+  &times;
+</button>
 
-<!-- PHLEXI~NEWS ADVERTISEMENT POPUP -->
+<span class="advert-label">ADVERTISEMENT</span>
 
-<div id="advertPopup" class="advert-popup hidden" aria-hidden="true">
+<a id="advertPopupLink" href="#" target="_blank" rel="noopener noreferrer">
+  <img id="advertPopupImage" src="" alt="Advertisement banner">
+</a>
 
-  <div class="advert-popup-content">
+<h3 id="advertPopupTitle"></h3>
 
-    <button
-      type="button"
-      id="closeAdvert"
-      class="advert-close"
-      aria-label="Close advertisement">
-      &times;
-    </button>
-
-    <span class="advert-label">ADVERTISEMENT</span>
-
-    <a id="advertPopupLink" href="#" target="_blank" rel="noopener noreferrer">
-      <img id="advertPopupImage" src="" alt="Advertisement banner">
-    </a>
-
-    <h3 id="advertPopupTitle"></h3>
-
-  </div>
-
-</div>
-
-</body>
+  </div></div></body>
 </html>
