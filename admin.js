@@ -7,14 +7,26 @@
 
   // ======================================
   // PHLEXI NEWSROOM MANAGEMENT
-  // RSS collection is review-only. Automatic publishing stays disabled.
+  // RSS collection is review-only.
+  // Automatic publishing is ALWAYS disabled.
   // ======================================
+
+  function getNewsSourceName(item) {
+    const source = item?.newsroom_sources;
+
+    if (Array.isArray(source)) {
+      return source[0]?.source_name || "Unknown source";
+    }
+
+    return source?.source_name || "Unknown source";
+  }
 
   async function loadNewsroomSources() {
     const list = $("newsSourceList");
     if (!list) return;
 
     list.textContent = "Loading news sources...";
+
     const { data, error } = await db
       .from("newsroom_sources")
       .select("*")
@@ -27,36 +39,70 @@
     }
 
     if (!data?.length) {
-      list.innerHTML = '<div class="empty-state">No news sources have been added yet.</div>';
+      list.innerHTML =
+        '<div class="empty-state">No news sources have been added yet.</div>';
       return;
     }
 
     list.innerHTML = data.map(source => `
       <div class="admin-item newsroom-source-item">
+
         <div class="newsroom-copy">
           <strong>${escapeHtml(source.source_name)}</strong>
-          <small>Status: ${source.is_active ? "ACTIVE" : "INACTIVE"} · Automatic publishing: OFF</small>
-          <small class="newsroom-url">${escapeHtml(source.feed_url)}</small>
-          <p>${escapeHtml(source.permission_notes || "No permission/licensing notes recorded.")}</p>
+
+          <small>
+            Status: ${source.is_active ? "ACTIVE" : "INACTIVE"}
+            · Automatic publishing: OFF
+          </small>
+
+          <small class="newsroom-url">
+            ${escapeHtml(source.feed_url)}
+          </small>
+
+          <p>
+            ${escapeHtml(
+              source.permission_notes ||
+              "No permission/licensing notes recorded."
+            )}
+          </p>
         </div>
-        <button type="button" class="admin-btn ${source.is_active ? "danger-btn" : "light"}" data-toggle-news-source="${escapeHtml(source.id)}" data-active="${source.is_active ? "true" : "false"}">
+
+        <button
+          type="button"
+          class="admin-btn ${source.is_active ? "danger-btn" : "light"}"
+          data-toggle-news-source="${escapeHtml(source.id)}"
+          data-active="${source.is_active ? "true" : "false"}">
+
           ${source.is_active ? "Deactivate source" : "Activate source"}
+
         </button>
+
       </div>
     `).join("");
 
     list.querySelectorAll("[data-toggle-news-source]").forEach(button => {
       button.addEventListener("click", async () => {
         const currentlyActive = button.dataset.active === "true";
-        const source = data.find(row => String(row.id) === button.dataset.toggleNewsSource);
+
+        const source = data.find(
+          row => String(row.id) === button.dataset.toggleNewsSource
+        );
+
         if (!source) return;
 
-        if (!currentlyActive && !String(source.permission_notes || "").trim()) {
-          say("newsroomNote", "Add permission/licensing notes before activating this source.");
+        if (
+          !currentlyActive &&
+          !String(source.permission_notes || "").trim()
+        ) {
+          say(
+            "newsroomNote",
+            "Add permission/licensing notes before activating this source."
+          );
           return;
         }
 
         button.disabled = true;
+
         const { error: updateError } = await db
           .from("newsroom_sources")
           .update({
@@ -68,138 +114,286 @@
 
         if (updateError) {
           button.disabled = false;
-          say("newsroomNote", "Could not update source: " + updateError.message);
+
+          say(
+            "newsroomNote",
+            "Could not update source: " + updateError.message
+          );
+
           return;
         }
 
-        say("newsroomNote", currentlyActive ? "Source deactivated." : "Source activated for collection. Stories still require manual review.");
+        say(
+          "newsroomNote",
+          currentlyActive
+            ? "Source deactivated."
+            : "Source activated. Collected stories still require manual review."
+        );
+
         await loadNewsroomSources();
       });
     });
   }
+
+  // LOAD COLLECTED STORIES
 
   async function loadNewsroomItems() {
     const list = $("newsItemList");
     if (!list) return;
 
     list.textContent = "Loading collected stories...";
+
     const { data, error } = await db
       .from("newsroom_items")
       .select(`
-        id, original_title, original_summary, original_url, status, collected_at,
-        article_id, newsroom_sources(source_name)
+        id,
+        original_title,
+        original_summary,
+        original_url,
+        status,
+        collected_at,
+        article_id,
+        newsroom_sources(source_name)
       `)
       .order("collected_at", { ascending: false })
       .limit(50);
 
     if (error) {
-      list.textContent = "Could not load collected stories: " + error.message;
+      list.textContent =
+        "Could not load collected stories: " + error.message;
+
       console.error("Newsroom items error:", error);
       return;
     }
 
     if (!data?.length) {
-      list.innerHTML = '<div class="empty-state">No stories have been collected yet. The hourly collector only runs when at least one source is active.</div>';
+      list.innerHTML = `
+        <div class="empty-state">
+          No stories have been collected yet.
+          The collector runs when at least one source is active.
+        </div>
+      `;
+
       return;
     }
 
     list.innerHTML = data.map(item => {
       const status = String(item.status || "unknown").toLowerCase();
-      const canReview = ["collected", "pending_review"].includes(status) && !item.article_id;
+
+      const canReview =
+        ["collected", "pending_review"].includes(status) &&
+        !item.article_id;
+
       const originalUrl = safeHttpUrl(item.original_url);
+
       return `
         <article class="admin-item newsroom-story-item">
+
           <div class="newsroom-copy">
-            <strong>${escapeHtml(item.original_title || "Untitled feed item")}</strong>
-            <small>Source: ${escapeHtml(item.newsroom_sources?.source_name || "Unknown")}</small>
-            <small>Status: <b>${escapeHtml(status.replaceAll("_", " ").toUpperCase())}</b></small>
-            <p>${escapeHtml(item.original_summary || "The feed did not provide a summary.")}</p>
-            ${originalUrl ? `<a href="${escapeHtml(originalUrl)}" target="_blank" rel="noopener noreferrer">View original source ↗</a>` : "<small>Original link unavailable or invalid.</small>"}
-            <small>Collected: ${escapeHtml(formatDate(item.collected_at))}</small>
-            ${item.article_id ? `<small>Draft article created: ${escapeHtml(item.article_id)}</small>` : ""}
+
+            <strong>
+              ${escapeHtml(item.original_title || "Untitled feed item")}
+            </strong>
+
+            <small>
+              Source: ${escapeHtml(getNewsSourceName(item))}
+            </small>
+
+            <small>
+              Status:
+              <b>
+                ${escapeHtml(
+                  status.replaceAll("_", " ").toUpperCase()
+                )}
+              </b>
+            </small>
+
+            <p>
+              ${escapeHtml(
+                item.original_summary ||
+                "The feed did not provide a summary."
+              )}
+            </p>
+
+            ${
+              originalUrl
+                ? `<a href="${escapeHtml(originalUrl)}"
+                     target="_blank"
+                     rel="noopener noreferrer">
+                     View original source ↗
+                   </a>`
+                : "<small>Original link unavailable or invalid.</small>"
+            }
+
+            <small>
+              Collected: ${escapeHtml(formatDate(item.collected_at))}
+            </small>
+
+            ${
+              item.article_id
+                ? `<small>Linked draft: ${escapeHtml(item.article_id)}</small>`
+                : ""
+            }
+
           </div>
-          ${canReview ? `
-            <div class="admin-actions newsroom-review-actions">
-              <button type="button" class="admin-btn" data-approve-news-item="${escapeHtml(item.id)}">Approve as draft</button>
-              <button type="button" class="admin-btn danger-btn" data-reject-news-item="${escapeHtml(item.id)}">Reject</button>
-            </div>
-          ` : ""}
+
+          ${
+            canReview
+              ? `
+                <div class="admin-actions newsroom-review-actions">
+
+                  <button
+                    type="button"
+                    class="admin-btn"
+                    data-approve-news-item="${escapeHtml(item.id)}">
+                    Approve as draft
+                  </button>
+
+                  <button
+                    type="button"
+                    class="admin-btn danger-btn"
+                    data-reject-news-item="${escapeHtml(item.id)}">
+                    Reject
+                  </button>
+
+                </div>
+              `
+              : ""
+          }
+
         </article>
       `;
     }).join("");
 
     list.querySelectorAll("[data-approve-news-item]").forEach(button => {
-      button.addEventListener("click", () => approveNewsroomItem(button.dataset.approveNewsItem, button));
+      button.addEventListener("click", () => {
+        approveNewsroomItem(
+          button.dataset.approveNewsItem,
+          button
+        );
+      });
     });
+
     list.querySelectorAll("[data-reject-news-item]").forEach(button => {
-      button.addEventListener("click", () => rejectNewsroomItem(button.dataset.rejectNewsItem, button));
+      button.addEventListener("click", () => {
+        rejectNewsroomItem(
+          button.dataset.rejectNewsItem,
+          button
+        );
+      });
     });
   }
+
+  // ALLOW ONLY HTTP AND HTTPS LINKS
 
   function safeHttpUrl(value) {
     try {
       const url = new URL(String(value || ""));
-      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+
+      return ["http:", "https:"].includes(url.protocol)
+        ? url.href
+        : "";
+
     } catch (_) {
       return "";
     }
   }
 
+  // APPROVE NEWSROOM ITEM AS AN UNPUBLISHED DRAFT
+
   async function approveNewsroomItem(itemId, button) {
-    const itemResult = await db.from("newsroom_items")
-      .select("id, original_title, original_summary, original_url, status, article_id, newsroom_sources(source_name)")
-      .eq("id", itemId)
-      .maybeSingle();
-
-    if (itemResult.error || !itemResult.data) {
-      say("newsroomNote", "Could not retrieve this story for review.");
-      return;
-    }
-
-    const item = itemResult.data;
-    if (item.article_id) {
-      say("newsroomNote", "A draft article is already linked to this newsroom item. No duplicate was created.");
-      await loadNewsroomItems();
-      return;
-    }
-    if (!["collected", "pending_review"].includes(String(item.status).toLowerCase())) {
-      say("newsroomNote", "This item is no longer awaiting review.");
-      await loadNewsroomItems();
-      return;
-    }
-
-    const title = String(item.original_title || "").trim();
-    const summary = String(item.original_summary || "").trim();
-    const sourceName = item.newsroom_sources?.source_name || "Original source";
-    const sourceUrl = safeHttpUrl(item.original_url);
-    if (!title || !sourceUrl) {
-      say("newsroomNote", "This feed item is missing a valid headline or original URL and cannot be converted to a draft.");
-      return;
-    }
-
-    if (!confirm("Create an UNPUBLISHED DRAFT from this RSS headline and short feed summary?\n\nYou must verify the story, write original reporting, and check usage rights before publishing.")) return;
+    if (!itemId) return;
 
     button.disabled = true;
-    say("newsroomNote", "Creating draft article...");
 
     try {
-      // This is a review stub based only on RSS metadata, not verified journalism.
+      const itemResult = await db
+        .from("newsroom_items")
+        .select(`
+          id,
+          original_title,
+          original_summary,
+          original_url,
+          status,
+          article_id,
+          newsroom_sources(source_name)
+        `)
+        .eq("id", itemId)
+        .maybeSingle();
+
+      if (itemResult.error || !itemResult.data) {
+        throw new Error(
+          itemResult.error?.message ||
+          "Could not retrieve this story."
+        );
+      }
+
+      const item = itemResult.data;
+
+      if (item.article_id) {
+        say(
+          "newsroomNote",
+          "A draft is already linked to this newsroom item. No duplicate was created."
+        );
+
+        await loadNewsroomItems();
+        return;
+      }
+
+      const currentStatus = String(item.status || "").toLowerCase();
+
+      if (!["collected", "pending_review"].includes(currentStatus)) {
+        say(
+          "newsroomNote",
+          "This item is no longer awaiting review."
+        );
+
+        await loadNewsroomItems();
+        return;
+      }
+
+      const title = String(item.original_title || "").trim();
+      const summary = String(item.original_summary || "").trim();
+      const sourceName = getNewsSourceName(item);
+      const sourceUrl = safeHttpUrl(item.original_url);
+
+      if (!title || !sourceUrl) {
+        throw new Error(
+          "This feed item is missing a valid headline or original URL."
+        );
+      }
+
+      if (!confirm(
+        "Create an UNPUBLISHED DRAFT?\n\n" +
+        "This will create a draft article using the RSS headline and summary.\n\n" +
+        "You must verify the story, write original reporting, and check usage rights before publishing."
+      )) {
+        return;
+      }
+
+      say("newsroomNote", "Creating unpublished draft...");
+
       const draftBody = [
-        summary || "No summary was supplied by the RSS feed. Add independently verified reporting before publication.",
+        summary ||
+          "No summary was supplied by the RSS feed. Add independently verified reporting before publication.",
         "",
         `Source attribution: ${sourceName}`,
         `Original story: ${sourceUrl}`,
         "",
-        "EDITORIAL CHECK REQUIRED: Verify the facts independently, add original reporting, and confirm permission/licensing before publishing."
+        "EDITORIAL CHECK REQUIRED:",
+        "Verify the facts independently, add original reporting, and confirm permission/licensing before publishing."
       ].join("\n");
 
       const { data: article, error: insertError } = await db
         .from("articles")
         .insert({
-          title,
+          title: title,
           slug: `${slugify(title)}-${Date.now().toString(36)}`.slice(0, 100),
           category: "General",
-          excerpt: (summary || "RSS item awaiting editorial review.").slice(0, 400),
+          excerpt: (
+            summary ||
+            "RSS item awaiting editorial review."
+          ).slice(0, 400),
           body: draftBody,
           author: "Phlexi~News Desk",
           image_url: null,
@@ -211,91 +405,213 @@
 
       if (insertError) throw insertError;
 
-      const { error: updateError } = await db
+      // Link the new draft only if the item is still awaiting review.
+      const { data: linkedItem, error: updateError } = await db
         .from("newsroom_items")
-        .update({ status: "approved", article_id: article.id, publish_mode: "review" })
+        .update({
+          status: "approved",
+          article_id: article.id,
+          publish_mode: "review"
+        })
         .eq("id", itemId)
-        .is("article_id", null);
+        .is("article_id", null)
+        .in("status", ["collected", "pending_review"])
+        .select("id")
+        .maybeSingle();
 
-      if (updateError) {
-        console.error("Draft created but newsroom link update failed:", updateError);
-        say("newsroomNote", `Draft ${article.id} was created, but the newsroom item could not be linked. Do not approve it again; check the Articles list for the draft.`);
-      } else {
-        say("newsroomNote", "Draft created successfully. It remains unpublished and requires editorial verification.");
+      if (updateError || !linkedItem) {
+        console.error(
+          "Newsroom linking error:",
+          updateError
+        );
+
+        // Remove our newly created draft if linking failed.
+        const { error: deleteError } = await db
+          .from("articles")
+          .delete()
+          .eq("id", article.id)
+          .eq("status", "draft");
+
+        if (deleteError) {
+          console.error(
+            "Could not remove unlinked draft:",
+            deleteError
+          );
+
+          say(
+            "newsroomNote",
+            "The draft was created but could not be linked. Check Articles before trying again. Draft ID: " +
+            article.id
+          );
+
+        } else {
+          say(
+            "newsroomNote",
+            "The newsroom item changed before approval completed. The unused draft was removed. Refresh and try again."
+          );
+        }
+
+        await loadNewsroomItems();
+        await loadArticles();
+
+        return;
       }
 
-      await Promise.all([loadNewsroomItems(), loadArticles()]);
+      say(
+        "newsroomNote",
+        "Success! Draft created and linked. It remains UNPUBLISHED."
+      );
+
+      await Promise.all([
+        loadNewsroomItems(),
+        loadArticles()
+      ]);
+
     } catch (error) {
       console.error("Newsroom approval error:", error);
-      say("newsroomNote", "Could not create draft: " + error.message);
+
+      say(
+        "newsroomNote",
+        "Could not create draft: " + error.message
+      );
+
     } finally {
-      if (button?.isConnected) button.disabled = false;
+      if (button?.isConnected) {
+        button.disabled = false;
+      }
     }
   }
 
+  // REJECT NEWSROOM ITEM
+
   async function rejectNewsroomItem(itemId, button) {
-    if (!confirm("Reject this collected story? It will remain in the newsroom history as rejected.")) return;
+    if (!confirm(
+      "Reject this collected story?\n\nIt will remain in newsroom history as rejected."
+    )) {
+      return;
+    }
+
     button.disabled = true;
-    const { error } = await db
+
+    const { data, error } = await db
       .from("newsroom_items")
-      .update({ status: "rejected", publish_mode: "review" })
+      .update({
+        status: "rejected",
+        publish_mode: "review"
+      })
       .eq("id", itemId)
-      .in("status", ["collected", "pending_review"]);
+      .is("article_id", null)
+      .in("status", ["collected", "pending_review"])
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       button.disabled = false;
-      say("newsroomNote", "Could not reject story: " + error.message);
+
+      say(
+        "newsroomNote",
+        "Could not reject story: " + error.message
+      );
+
       return;
     }
-    say("newsroomNote", "Story marked as rejected.");
+
+    if (!data) {
+      say(
+        "newsroomNote",
+        "This story has already been processed or is no longer awaiting review."
+      );
+    } else {
+      say("newsroomNote", "Story marked as rejected.");
+    }
+
     await loadNewsroomItems();
   }
 
+  // LOAD NEWSROOM
+
   async function loadNewsroom() {
-    await Promise.all([loadNewsroomSources(), loadNewsroomItems()]);
+    await Promise.all([
+      loadNewsroomSources(),
+      loadNewsroomItems()
+    ]);
   }
 
-  // ADD NEWS SOURCE — new sources start inactive and can never auto-publish.
+  // ADD NEWS SOURCE
+
   const newsSourceForm = $("newsSourceForm");
+
   if (newsSourceForm) {
     newsSourceForm.addEventListener("submit", async event => {
       event.preventDefault();
-      const button = newsSourceForm.querySelector('button[type="submit"]');
+
+      const button = newsSourceForm.querySelector(
+        'button[type="submit"]'
+      );
+
       const sourceName = $("newsSourceName").value.trim();
-      const feedUrl = safeHttpUrl($("newsSourceUrl").value.trim());
+
+      const feedUrl = safeHttpUrl(
+        $("newsSourceUrl").value.trim()
+      );
+
       const permissionNotes = $("newsSourcePermission").value.trim();
 
       if (!sourceName || !feedUrl) {
-        say("newsSourceNote", "Enter a source name and a valid HTTP/HTTPS RSS URL.");
+        say(
+          "newsSourceNote",
+          "Enter a source name and a valid HTTP/HTTPS RSS URL."
+        );
         return;
       }
+
       if (!permissionNotes) {
-        say("newsSourceNote", "Record the source's permission/licensing status or restrictions before adding it.");
+        say(
+          "newsSourceNote",
+          "Record the source's permission/licensing status or restrictions before adding it."
+        );
         return;
       }
 
       button.disabled = true;
       button.textContent = "Adding...";
-      const { error } = await db.from("newsroom_sources").insert({
-        source_name: sourceName,
-        feed_url: feedUrl,
-        source_type: "rss",
-        permission_notes: permissionNotes,
-        is_active: false,
-        trusted_for_auto: false,
-        auto_publish_enabled: false
-      });
-      button.disabled = false;
-      button.textContent = "Add News Source";
 
-      if (error) {
+      try {
+        const { error } = await db
+          .from("newsroom_sources")
+          .insert({
+            source_name: sourceName,
+            feed_url: feedUrl,
+            source_type: "rss",
+            permission_notes: permissionNotes,
+            is_active: false,
+            trusted_for_auto: false,
+            auto_publish_enabled: false
+          });
+
+        if (error) throw error;
+
+        newsSourceForm.reset();
+
+        say(
+          "newsSourceNote",
+          "Source added successfully. It is inactive until you activate it. Automatic publishing remains OFF."
+        );
+
+        await loadNewsroomSources();
+
+      } catch (error) {
         console.error("Add source error:", error);
-        say("newsSourceNote", "Could not add source: " + error.message);
-        return;
+
+        say(
+          "newsSourceNote",
+          "Could not add source: " + error.message
+        );
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Add News Source";
       }
-      newsSourceForm.reset();
-      say("newsSourceNote", "Source added inactive. Activate it only after checking permission/licensing. Automatic publishing remains OFF.");
-      await loadNewsroomSources();
     });
   }
 
@@ -303,9 +619,16 @@
     newsSourceForm?.reset();
     say("newsSourceNote", "");
   });
-  $("refreshNewsSources")?.addEventListener("click", loadNewsroomSources);
-  $("refreshNewsItems")?.addEventListener("click", loadNewsroomItems);
 
+  $("refreshNewsSources")?.addEventListener(
+    "click",
+    loadNewsroomSources
+  );
+
+  $("refreshNewsItems")?.addEventListener(
+    "click",
+    loadNewsroomItems
+  );
   const configWarning = $("configWarning");
   const loginPanel = $("loginPanel");
   const dashboard = $("dashboard");
